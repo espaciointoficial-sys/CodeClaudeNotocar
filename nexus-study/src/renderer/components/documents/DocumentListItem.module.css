@@ -1,40 +1,60 @@
+/* Fila de apunte. Es una tarjeta completa y no una fila de lista porque la usan tanto la ficha de
+   asignatura como la Biblioteca, cada una con su propio contenedor. Sin overflow:hidden: el menú
+   de acciones se despliega por fuera de la tarjeta. */
 .item {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
   background: var(--bg-surface);
+  border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
-  padding: var(--space-3);
-  transition: box-shadow var(--ease-fast);
+  box-shadow: var(--shadow-xs);
+  transition:
+    border-color var(--ease-fast),
+    box-shadow var(--ease-fast);
 }
 
 .item:hover {
-  box-shadow: var(--shadow-md);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
 }
 
 .main {
   flex: 1;
   min-width: 0;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-3);
   background: none;
   border: none;
+  border-radius: var(--radius-sm);
   text-align: left;
   padding: 0;
+  color: inherit;
 }
 
+.main:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* El tipo de archivo se reconoce por color: rojo para PDF, azul para imágenes. */
 .icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border-radius: var(--radius-sm);
-  background: var(--bg-subtle);
-  color: var(--text-muted);
+  background: var(--danger-soft);
+  color: var(--danger);
   flex-shrink: 0;
+}
+
+.icon[data-kind='image'] {
+  background: var(--info-soft);
+  color: var(--info);
 }
 
 .info {
@@ -43,8 +63,9 @@
 }
 
 .title {
-  font-size: 13.5px;
+  font-size: var(--text-base);
   font-weight: 600;
+  color: var(--text-primary);
   margin-bottom: 2px;
   white-space: nowrap;
   overflow: hidden;
@@ -52,26 +73,32 @@
 }
 
 .meta {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .tags {
   display: flex;
-  gap: 4px;
-  margin-top: var(--space-2);
   flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: 6px;
 }
 
 .favorite {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
   background: none;
   border: none;
-  color: var(--text-muted);
-  padding: 6px;
   border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  transition:
+    color var(--ease-fast),
+    background-color var(--ease-fast);
 }
 
 .favorite:hover {
@@ -81,4 +108,9 @@
 
 .favorite[data-active='true'] {
   color: var(--warning);
+}
+
+.favorite:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }

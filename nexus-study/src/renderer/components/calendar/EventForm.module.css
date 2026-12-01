@@ -1,0 +1,7 @@
+/* Tipo y asignatura comparten fila. Inicio y fin se quedan apilados: un campo de fecha y hora no
+   cabe entero en media anchura del modal. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}

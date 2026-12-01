@@ -1,11 +1,24 @@
+/* Fila de tarea. Es una tarjeta compacta autónoma porque se apila tal cual en Inicio, en la Agenda
+   y en la pestaña de tareas de cada asignatura, sin un contenedor común que dibuje separadores.
+   Comparte medidas con EventListItem para que tareas y eventos mezclados formen una sola columna. */
 .item {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-3);
   background: var(--bg-surface);
+  border: 1px solid var(--border);
   border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+  padding: var(--space-3) var(--space-4);
+  transition:
+    border-color var(--ease-fast),
+    box-shadow var(--ease-fast),
+    opacity var(--ease-fast);
+}
+
+.item:hover {
+  border-color: var(--border-strong);
   box-shadow: var(--shadow-sm);
-  padding: var(--space-3);
 }
 
 .item[data-done='true'] {
@@ -14,42 +27,54 @@
 
 .item[data-done='true'] .title {
   text-decoration: line-through;
+  color: var(--text-muted);
 }
 
+/* La casilla ocupa la misma columna de 18 px que el icono de los eventos, así los títulos de unas
+   y otros empiezan a la misma altura. */
 .item input[type='checkbox'] {
   width: 18px;
   height: 18px;
+  margin: 1px 0 0;
   flex-shrink: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
 }
 
 .body {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
 }
 
 .title {
-  font-size: 13.5px;
+  font-size: var(--text-base);
   font-weight: 600;
-  margin-bottom: 4px;
+  line-height: var(--leading-tight);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
 }
 
 .meta {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12px;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
   color: var(--text-muted);
 }
 
 .subject {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-1);
 }
 
 .dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  display: inline-block;
-  margin-right: 5px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
 }

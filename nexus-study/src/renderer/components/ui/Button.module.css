@@ -1,32 +1,64 @@
+/* Botón base. Las alturas son fijas (34 px el normal, 28 px el pequeño) para que botones con y
+   sin icono, o con texto en distinto tamaño, queden alineados en cualquier fila de acciones. */
 .button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   font-weight: 600;
-  transition: background-color 120ms ease, border-color 120ms ease, opacity 120ms ease;
+  line-height: 1;
   white-space: nowrap;
+  user-select: none;
+  transition:
+    background-color var(--ease-fast),
+    border-color var(--ease-fast),
+    color var(--ease-fast),
+    box-shadow var(--ease-fast),
+    opacity var(--ease-fast),
+    transform var(--ease-fast);
+}
+
+.button svg {
+  flex-shrink: 0;
+}
+
+/* Un leve hundimiento al pulsar confirma el clic sin mover el diseño de alrededor. */
+.button:active:not(:disabled) {
+  transform: translateY(0.5px) scale(0.985);
+}
+
+/* El anillo va en la sombra y no en el outline para que siga el radio del botón. */
+.button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .button:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
 .md {
-  padding: 9px 16px;
-  font-size: 13.5px;
+  height: 34px;
+  padding: 0 var(--space-4);
+  font-size: var(--text-base);
 }
 
 .sm {
-  padding: 5px 11px;
-  font-size: 12.5px;
+  height: 28px;
+  padding: 0 var(--space-3);
+  gap: var(--space-1);
+  font-size: var(--text-sm);
 }
+
+/* ---- Variantes ---- */
 
 .primary {
   background: var(--accent);
   color: var(--text-on-accent);
+  box-shadow: var(--shadow-xs);
 }
 .primary:hover:not(:disabled) {
   background: var(--accent-strong);
@@ -36,9 +68,11 @@
   background: var(--bg-surface);
   border-color: var(--border-strong);
   color: var(--text-primary);
+  box-shadow: var(--shadow-xs);
 }
 .secondary:hover:not(:disabled) {
   background: var(--bg-hover);
+  border-color: color-mix(in srgb, var(--text-muted) 45%, var(--border-strong));
 }
 
 .ghost {
@@ -54,15 +88,22 @@
   background: var(--danger-soft);
   color: var(--danger);
 }
+/* --text-on-accent es blanco en claro y casi negro en oscuro: contrasta con --danger en ambos. */
 .danger:hover:not(:disabled) {
   background: var(--danger);
-  color: white;
+  color: var(--text-on-accent);
+}
+
+/* Las variantes con sombra propia la combinan con el anillo de foco para no perderla. */
+.primary:focus-visible,
+.secondary:focus-visible {
+  box-shadow: var(--shadow-xs), var(--focus-ring);
 }
 
 .spinner {
   width: 13px;
   height: 13px;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   border: 2px solid currentColor;
   border-right-color: transparent;
   animation: spin 0.6s linear infinite;
@@ -72,4 +113,27 @@
   to {
     transform: rotate(360deg);
   }
+}
+
+/* El botón principal lleva un degradado del acento, un filo de luz arriba y brillo al pasar por encima. */
+.primary {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, #ffffff), var(--accent));
+  box-shadow: var(--glass-highlight), 0 4px 14px -6px color-mix(in srgb, var(--accent) 70%, transparent);
+  transition: box-shadow var(--ease-fast), transform var(--ease-fast), filter var(--ease-fast);
+}
+
+.primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, #ffffff), var(--accent));
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: var(--glass-highlight), var(--glow);
+}
+
+.primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.secondary {
+  background: color-mix(in srgb, var(--bg-surface) 80%, transparent);
+  border-color: var(--glass-edge);
 }

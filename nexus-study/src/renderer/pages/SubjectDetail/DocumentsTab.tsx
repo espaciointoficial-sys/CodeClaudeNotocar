@@ -131,13 +131,16 @@ export function DocumentsTab({ subjectId, onChanged }: { subjectId: string; onCh
       />
 
       <div className={styles.toolbar}>
-        <input
-          className="input"
-          placeholder="Buscar por título o contenido…"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          style={{ maxWidth: 240 }}
-        />
+        <div className={styles.search}>
+          <Icon name="search" size={15} />
+          <input
+            className="input"
+            placeholder="Buscar por título o contenido…"
+            aria-label="Buscar apuntes"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
         <select className="select" value={fileType} onChange={(e) => setFileType(e.target.value as DocumentFileType | '')}>
           <option value="">Todos los tipos</option>
           {ALLOWED_DOCUMENT_EXTENSIONS.map((ext) => (
@@ -154,10 +157,17 @@ export function DocumentsTab({ subjectId, onChanged }: { subjectId: string; onCh
         </select>
         <label className={styles.favToggle}>
           <input type="checkbox" checked={favoritesOnly} onChange={(e) => setFavoritesOnly(e.target.checked)} />
+          <Icon name="star" size={13} />
           Solo favoritos
         </label>
-        <Button variant="primary" onClick={handleChooseFiles} loading={importing} className={styles.importButton}>
-          + Importar apuntes
+        <Button
+          variant="primary"
+          icon={<Icon name="plus" size={15} />}
+          onClick={handleChooseFiles}
+          loading={importing}
+          className={styles.importButton}
+        >
+          Importar apuntes
         </Button>
       </div>
 
@@ -197,7 +207,12 @@ export function DocumentsTab({ subjectId, onChanged }: { subjectId: string; onCh
             ))}
           </div>
         )}
-        {dragOver && <div className={styles.dropHint}>Suelta los archivos para importarlos</div>}
+        {dragOver && (
+          <div className={styles.dropHint}>
+            <Icon name="download" size={24} />
+            Suelta los archivos para importarlos
+          </div>
+        )}
       </div>
 
       {editingDoc && (

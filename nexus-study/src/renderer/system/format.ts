@@ -4,6 +4,8 @@ import { formatFileSize } from '../lib/format';
 
 /** Lo que se muestra cuando el sistema operativo sencillamente no ofrece ese dato. */
 export const NOT_AVAILABLE = 'No disponible';
+/** Las velocidades se calculan entre dos lecturas: con la primera todavía no se sabe nada. */
+export const MEASURING = 'Midiendo…';
 /** Lo que se muestra mientras todavía no hay dos lecturas que comparar. */
 const PENDING = '—';
 
@@ -11,8 +13,8 @@ export function formatPercent(value: number | null | undefined): string {
   return value == null ? PENDING : `${Math.round(value)}%`;
 }
 
-export function formatSpeed(bytesPerSecond: number | null | undefined): string {
-  return bytesPerSecond == null ? NOT_AVAILABLE : `${formatFileSize(Math.round(bytesPerSecond))}/s`;
+export function formatSpeed(bytesPerSecond: number | null | undefined, missing: string = NOT_AVAILABLE): string {
+  return bytesPerSecond == null ? missing : `${formatFileSize(Math.round(bytesPerSecond))}/s`;
 }
 
 export function formatUptime(seconds: number): string {

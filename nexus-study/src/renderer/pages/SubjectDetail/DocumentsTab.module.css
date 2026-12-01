@@ -1,33 +1,95 @@
+/* Barra de búsqueda y filtros: una tarjeta compacta para que los controles se lean como un grupo. */
 .toolbar {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
   flex-wrap: wrap;
-  padding: var(--space-3) var(--space-4);
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3);
+  margin-bottom: var(--space-4);
   background: var(--bg-surface);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+}
+
+.search {
+  position: relative;
+  flex: 1 1 220px;
+  max-width: 300px;
+}
+
+.search svg {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+/* Dos clases de especificidad ganan al .input global, que fija el relleno con un atajo. */
+.search input {
+  padding-left: 32px;
+}
+
+.toolbar select {
+  width: auto;
+  flex: 0 0 auto;
 }
 
 .favToggle {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12.5px;
+  gap: var(--space-2);
+  padding: 7px var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
   color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    color var(--ease-fast),
+    background-color var(--ease-fast),
+    border-color var(--ease-fast);
+}
+
+.favToggle:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.favToggle:has(input:checked) {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  color: var(--accent);
+}
+
+.favToggle:has(input:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+.favToggle input {
+  margin: 0;
+  accent-color: var(--accent);
 }
 
 .importButton {
   margin-left: auto;
 }
 
+/* Zona de arrastre. El margen negativo y el relleno se compensan: la lista queda alineada con la
+   barra de arriba y el borde discontinuo aparece por fuera de ella al arrastrar archivos. */
 .dropzone {
   position: relative;
-  border-radius: var(--radius-lg);
-  min-height: 120px;
+  min-height: 160px;
+  margin: calc(-1 * var(--space-2));
+  padding: calc(var(--space-2) - 2px);
   border: 2px dashed transparent;
-  transition: border-color 120ms ease, background-color 120ms ease;
+  border-radius: var(--radius-lg);
+  transition:
+    border-color var(--ease-fast),
+    background-color var(--ease-fast);
 }
 
 .dropzone[data-active='true'] {
@@ -38,11 +100,17 @@
 .dropHint {
   position: absolute;
   inset: 0;
+  z-index: 1;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-weight: 600;
+  gap: var(--space-2);
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--accent-soft) 90%, transparent);
   color: var(--accent);
+  font-size: var(--text-md);
+  font-weight: 600;
   pointer-events: none;
 }
 
@@ -52,50 +120,51 @@
   gap: var(--space-2);
 }
 
-.toolbar select {
-  width: auto;
-  flex: 0 0 auto;
-}
-
 .importResults {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
 }
 
 .importResults li {
   display: flex;
   align-items: flex-start;
   gap: var(--space-2);
-  font-size: 13px;
+  padding: var(--space-2) 0;
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.importResults li + li {
+  border-top: 1px solid var(--border);
 }
 
 .importResults li span {
   display: flex;
   flex-direction: column;
+  gap: 2px;
   min-width: 0;
   word-break: break-word;
 }
 
 .importResults li em {
   font-style: normal;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-muted);
+}
+
+.importResults li svg {
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 .importResults li[data-ok='true'] svg {
   color: var(--success);
-  flex-shrink: 0;
 }
 
-.importResults li[data-ok='false'] svg {
-  color: var(--danger);
-  flex-shrink: 0;
-}
-
+.importResults li[data-ok='false'] svg,
 .importResults li[data-ok='false'] em {
   color: var(--danger);
 }

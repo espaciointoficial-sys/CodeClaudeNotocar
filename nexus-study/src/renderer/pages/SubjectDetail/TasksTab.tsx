@@ -3,6 +3,7 @@ import type { StudyTask, TaskInput } from '@shared/types';
 import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
+import { Icon } from '../../components/ui/Icon';
 import { TaskForm } from '../../components/tasks/TaskForm';
 import { TaskListItem } from '../../components/tasks/TaskListItem';
 import { useToast } from '../../contexts/ToastContext';
@@ -58,15 +59,15 @@ export function TasksTab({ subjectId, onChanged }: { subjectId: string; onChange
   return (
     <div>
       <div className={styles.toolbar}>
-        <div className={styles.filters}>
+        <div className={styles.filters} role="group" aria-label="Filtrar tareas">
           {(['pending', 'all', 'completed', 'overdue', 'upcoming'] as Filter[]).map((f) => (
-            <button key={f} data-active={filter === f} onClick={() => setFilter(f)}>
+            <button key={f} data-active={filter === f} aria-pressed={filter === f} onClick={() => setFilter(f)}>
               {{ all: 'Todas', pending: 'Pendientes', completed: 'Completadas', overdue: 'Vencidas', upcoming: 'Próximas' }[f]}
             </button>
           ))}
         </div>
-        <Button variant="primary" onClick={() => setFormTarget('new')}>
-          + Nueva tarea
+        <Button variant="primary" icon={<Icon name="plus" size={15} />} onClick={() => setFormTarget('new')}>
+          Nueva tarea
         </Button>
       </div>
 

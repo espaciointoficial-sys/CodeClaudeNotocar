@@ -1,70 +1,108 @@
+/* Velo del diálogo. Ningún token es oscuro en los dos temas, así que el velo funde hacia el lienzo
+   (--bg-app): aclara en tema claro y oscurece en oscuro, y en ambos casos aparta el fondo. Si el
+   tema define --scrim, se usa ese. Sin backdrop-filter: el Pomodoro repinta detrás cada segundo y
+   el desenfoque obligaría a recalcularlo entero. */
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(10, 10, 20, 0.45);
+  z-index: 900;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 900;
-  animation: fade-in 120ms ease-out;
+  padding: var(--space-5);
+  background: var(--scrim, color-mix(in srgb, var(--bg-app) 72%, transparent));
+  animation: fade-in var(--ease-base);
 }
 
 .dialog {
-  background: var(--bg-surface-raised);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
-  max-width: calc(100vw - 48px);
-  max-height: calc(100vh - 64px);
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  max-width: calc(100vw - 48px);
+  max-height: calc(100vh - 64px);
+  /* Sin overflow: hidden, para no recortar el tooltip del botón Cerrar: el cuerpo ya se desplaza
+     por su cuenta y el pie redondea sus propias esquinas. */
+  background: var(--bg-surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  animation: dialog-in var(--ease-out);
 }
 
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-4) var(--space-5);
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
   border-bottom: 1px solid var(--border);
 }
 
 .header h2 {
-  font-size: 16px;
+  min-width: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--text-primary);
 }
 
 .close {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: transparent;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  padding: 0;
   border: none;
-  color: var(--text-muted);
-  padding: var(--space-2);
   border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  transition:
+    background-color var(--ease-fast),
+    color var(--ease-fast),
+    box-shadow var(--ease-fast);
 }
+
+/* Mismo velo que las filas de menú: --bg-hover apenas se ve sobre la superficie elevada en oscuro. */
 .close:hover {
-  background: var(--bg-hover);
+  background: color-mix(in srgb, var(--text-primary) 7%, transparent);
   color: var(--text-primary);
+}
+
+.close:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .body {
   padding: var(--space-5);
   overflow-y: auto;
+  color: var(--text-primary);
+  line-height: var(--leading-normal);
 }
 
+/* Pie algo hundido para separar las acciones del contenido sin otra línea más. */
 .footer {
-  padding: var(--space-4) var(--space-5);
-  border-top: 1px solid var(--border);
   display: flex;
+  align-items: center;
   justify-content: flex-end;
-  gap: var(--space-3);
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 calc(var(--radius-xl) - 1px) calc(var(--radius-xl) - 1px);
+  background: color-mix(in srgb, var(--bg-sunken) 55%, var(--bg-surface-raised));
 }
 
+/* Solo «from» y sin fill-mode: al terminar el diálogo no conserva ningún transform, que lo
+   convertiría en contenedor de los hijos con position: fixed y podría emborronar el texto. */
 @keyframes fade-in {
   from {
     opacity: 0;
   }
-  to {
-    opacity: 1;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
   }
 }

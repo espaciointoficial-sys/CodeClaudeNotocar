@@ -3,6 +3,7 @@ import type { AcademicEvent, EventInput } from '@shared/types';
 import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
+import { Icon } from '../../components/ui/Icon';
 import { EventForm } from '../../components/calendar/EventForm';
 import { EventListItem } from '../../components/calendar/EventListItem';
 import { useToast } from '../../contexts/ToastContext';
@@ -58,8 +59,8 @@ export function CalendarTab({ subjectId }: { subjectId: string }) {
     <div>
       <div className={styles.toolbar}>
         <h2>Calendario de la asignatura</h2>
-        <Button variant="primary" onClick={() => setFormTarget('new')}>
-          + Nuevo evento
+        <Button variant="primary" icon={<Icon name="plus" size={15} />} onClick={() => setFormTarget('new')}>
+          Nuevo evento
         </Button>
       </div>
 
@@ -75,8 +76,11 @@ export function CalendarTab({ subjectId }: { subjectId: string }) {
           const items = grouped?.get(bucket) ?? [];
           if (items.length === 0) return null;
           return (
-            <div key={bucket} className={styles.group}>
-              <h3>{AGENDA_BUCKET_LABEL[bucket]}</h3>
+            <div key={bucket} className={styles.group} data-bucket={bucket}>
+              <div className={styles.groupHeader}>
+                <h3>{AGENDA_BUCKET_LABEL[bucket]}</h3>
+                <span className={styles.count}>{items.length}</span>
+              </div>
               <div className={styles.list}>
                 {items.map((event) => (
                   <EventListItem

@@ -77,6 +77,8 @@ interface SystemMonitorValue {
   setRefreshMs: (value: number) => void;
   refresh: () => void;
   sample: SystemSample | null;
+  /** Cuántas muestras caras han llegado; con menos de dos no hay tasas que calcular. */
+  sampleCount: number;
   sampleHistory: SampleHistory;
   /** Declara que la pantalla montada necesita las métricas caras; devuelve la baja. */
   requestSample: () => () => void;
@@ -108,6 +110,9 @@ export function SystemMonitorProvider({ active, children }: { active: boolean; c
   const [failed, setFailed] = useState(false);
   const [manualToken, setManualToken] = useState(0);
   const [sampleConsumers, setSampleConsumers] = useState(0);
+  // Los porcentajes y velocidades salen de comparar dos muestras. Hasta la segunda, un valor nulo
+  // significa «midiendo», no «este sistema no lo ofrece»: sin contarlas se diría algo falso.
+  const [sampleCount, setSampleCount] = useState(0);
 
   // La ventana oculta (minimizada o en otro escritorio) no necesita datos; sin foco basta con
   // refrescar más despacio, para que el panel siga vivo si se deja a un lado sin gastar CPU.
@@ -211,6 +216,7 @@ export function SystemMonitorProvider({ active, children }: { active: boolean; c
       window.api.monitor.sample().then((next) => {
         if (cancelled) return;
         setSample(next);
+        setSampleCount((count) => count + 1);
         setSampleHistory((current) => ({
           diskRead: push(current.diskRead, next.disk.readBytesPerSecond),
           diskWrite: push(current.diskWrite, next.disk.writeBytesPerSecond),
@@ -254,10 +260,11 @@ export function SystemMonitorProvider({ active, children }: { active: boolean; c
       setRefreshMs,
       refresh,
       sample,
+      sampleCount,
       sampleHistory,
       requestSample,
     }),
-    [snapshot, history, battery, online, failed, intervalMs, refreshMs, setRefreshMs, refresh, sample, sampleHistory, requestSample],
+    [snapshot, history, battery, online, failed, intervalMs, refreshMs, setRefreshMs, refresh, sample, sampleCount, sampleHistory, requestSample],
   );
 
   return <SystemMonitorContext.Provider value={value}>{children}</SystemMonitorContext.Provider>;
@@ -273,10 +280,10 @@ export function useSystemMonitor(): SystemMonitorValue {
  * Para pantallas que muestran procesos, actividad de disco o GPU. Mientras el componente esté
  * montado el proveedor consulta esas métricas; al desmontarse deja de hacerlo automáticamente.
  */
-export function useSystemSample(): { sample: SystemSample | null; sampleHistory: SampleHistory } {
-  const { requestSample, sample, sampleHistory } = useSystemMonitor();
+export function useSystemSample(): { sample: SystemSample | null; sampleHistory: SampleHistory; measuring: boolean } {
+  const { requestSample, sample, sampleCount, sampleHistory } = useSystemMonitor();
   useEffect(() => requestSample(), [requestSample]);
-  return { sample, sampleHistory };
+  return { sample, sampleHistory, measuring: sampleCount < 2 };
 }
 
 // El informe del equipo no cambia mientras la aplicación está abierta y reunirlo tarda unos

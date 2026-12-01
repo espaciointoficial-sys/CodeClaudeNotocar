@@ -3,48 +3,104 @@
 }
 
 .trigger {
-  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 var(--space-1);
   border: none;
-  color: var(--text-muted);
-  padding: 4px 8px;
   border-radius: var(--radius-sm);
-  font-size: 15px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--text-md);
+  transition:
+    background-color var(--ease-fast),
+    color var(--ease-fast),
+    box-shadow var(--ease-fast);
 }
 
-.trigger:hover {
+.trigger:hover,
+.trigger[aria-expanded='true'] {
   background: var(--bg-hover);
   color: var(--text-primary);
 }
 
+.trigger:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Popover elevado: misma superficie que los diálogos y entrada corta desde la esquina del botón. */
 .menu {
   position: absolute;
   right: 0;
-  top: calc(100% + 4px);
-  background: var(--bg-surface-raised);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
-  min-width: 160px;
-  padding: 4px;
+  top: calc(100% + var(--space-1));
   z-index: 50;
   display: flex;
   flex-direction: column;
+  min-width: 180px;
+  padding: var(--space-1);
+  background: var(--bg-surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  transform-origin: top right;
+  animation: menu-in var(--ease-fast);
 }
 
+/* Radio concéntrico con el del menú: el de fuera menos el relleno. */
 .item {
-  background: transparent;
+  position: relative;
+  padding: var(--space-2) var(--space-3);
   border: none;
-  text-align: left;
-  padding: 8px 10px;
-  border-radius: var(--radius-sm);
-  font-size: 13px;
+  border-radius: calc(var(--radius-md) - var(--space-1));
+  background: transparent;
   color: var(--text-primary);
+  font-size: var(--text-base);
+  line-height: var(--leading-tight);
+  text-align: left;
+  white-space: nowrap;
+  transition:
+    background-color var(--ease-fast),
+    color var(--ease-fast);
 }
 
-.item:hover {
-  background: var(--bg-hover);
+/* Sobre la superficie elevada --bg-hover casi no se distingue en oscuro: un velo del color del
+   texto marca la fila en los dos temas. */
+.item:hover,
+.item:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--text-primary) 7%, transparent);
 }
 
 .danger {
   color: var(--danger);
+}
+
+.danger:hover,
+.danger:focus-visible {
+  background: var(--danger-soft);
+}
+
+/* Las acciones destructivas van al final: una línea fina las separa de las demás. */
+.item:not(.danger) + .danger {
+  margin-top: var(--space-2);
+}
+
+.item:not(.danger) + .danger::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--space-1) * -1 - 1px);
+  left: var(--space-2);
+  right: var(--space-2);
+  height: 1px;
+  background: var(--border);
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
 }

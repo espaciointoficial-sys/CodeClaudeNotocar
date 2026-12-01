@@ -6,9 +6,11 @@ import styles from './System.module.css';
 /** Barra de porcentaje con un color de aviso cuando el recurso empieza a escasear. */
 export function UsageBar({ percent }: { percent: number }) {
   const level = percent >= 90 ? 'high' : percent >= 75 ? 'medium' : 'low';
+  const clamped = Math.min(100, Math.max(0, percent));
   return (
     <div className={styles.barTrack}>
-      <div className={styles.barFill} data-level={level} style={{ width: `${Math.min(100, Math.max(0, percent))}%` }} />
+      {/* scaleX en vez de width: el cambio se compone en la GPU sin volver a maquetar ni repintar. */}
+      <div className={styles.barFill} data-level={level} style={{ transform: `scaleX(${clamped / 100})` }} />
     </div>
   );
 }
@@ -29,6 +31,9 @@ export function Sparkline({ values, max, label }: { values: number[]; max?: numb
     .join(' ');
   return (
     <svg className={styles.spark} viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={label}>
+      {/* Relleno plano y muy tenue bajo la línea. Sin degradado: varios gráficos en la misma
+          pantalla chocarían por el id del <linearGradient>. */}
+      <path className={styles.sparkArea} d={`M0,100 L${points} L100,100 Z`} />
       {/* non-scaling-stroke evita que el estirado horizontal deforme el grosor de la línea. */}
       <polyline points={points} vectorEffect="non-scaling-stroke" />
     </svg>
@@ -41,12 +46,14 @@ interface CardProps {
   children?: ReactNode;
   /** Texto a la derecha del título, para un valor secundario o una etiqueta. */
   aside?: ReactNode;
+  /** Clase extra para variantes de la tarjeta, como la de métrica. */
+  className?: string;
 }
 
 /** Tarjeta contenedora. Lo que va dentro lo decide cada pantalla. */
-export function SectionCard({ icon, title, aside, children }: CardProps) {
+export function SectionCard({ icon, title, aside, className, children }: CardProps) {
   return (
-    <section className={styles.card}>
+    <section className={className ? `${styles.card} ${className}` : styles.card}>
       <div className={styles.cardHead}>
         <span className={styles.cardIcon}>
           <Icon name={icon} size={16} />
@@ -65,14 +72,22 @@ interface MetricCardProps extends CardProps {
   percent?: number;
 }
 
-/** Tarjeta de una métrica: valor grande, barra opcional y un pie explicativo. */
-export function MetricCard({ icon, title, aside, value, caption, percent, children }: MetricCardProps) {
+/**
+ * Tarjeta de una métrica: valor grande, barra opcional y un pie explicativo. Lo que se pase como
+ * hijo (un gráfico, unos datos) va al fondo de la tarjeta, alineado con el de sus vecinas de fila.
+ */
+export function MetricCard({ icon, title, aside, value, caption, percent, className, children }: MetricCardProps) {
   return (
-    <SectionCard icon={icon} title={title} aside={aside}>
+    <SectionCard
+      icon={icon}
+      title={title}
+      aside={aside}
+      className={className ? `${styles.metricCard} ${className}` : styles.metricCard}
+    >
       <p className={styles.metricValue}>{value}</p>
       {percent !== undefined && <UsageBar percent={percent} />}
       {caption ? <p className={styles.caption}>{caption}</p> : null}
-      {children}
+      {children ? <div className={styles.metricFoot}>{children}</div> : null}
     </SectionCard>
   );
 }

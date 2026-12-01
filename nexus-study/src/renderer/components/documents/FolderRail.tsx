@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Folder } from '@shared/types';
 import { DropdownMenu } from '../ui/DropdownMenu';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
+import { Icon } from '../ui/Icon';
 import styles from './FolderRail.module.css';
 
 interface FolderRailProps {
@@ -33,10 +34,23 @@ export function FolderRail({ folders, activeFolderId, onSelect, onCreate, onRena
 
   return (
     <div className={styles.rail}>
-      <button className={styles.chip} data-active={activeFolderId === 'all'} onClick={() => onSelect('all')}>
+      <span className={styles.label}>Temas</span>
+      <button
+        className={styles.chip}
+        data-active={activeFolderId === 'all'}
+        aria-pressed={activeFolderId === 'all'}
+        onClick={() => onSelect('all')}
+      >
+        <Icon name="layers" size={13} />
         Todos
       </button>
-      <button className={styles.chip} data-active={activeFolderId === null} onClick={() => onSelect(null)}>
+      <button
+        className={styles.chip}
+        data-active={activeFolderId === null}
+        aria-pressed={activeFolderId === null}
+        onClick={() => onSelect(null)}
+      >
+        <Icon name="inbox" size={13} />
         Sin tema
       </button>
       {folders.map((folder) =>
@@ -52,7 +66,13 @@ export function FolderRail({ folders, activeFolderId, onSelect, onCreate, onRena
           />
         ) : (
           <div key={folder.id} className={styles.chipWrap}>
-            <button className={styles.chip} data-active={activeFolderId === folder.id} onClick={() => onSelect(folder.id)}>
+            <button
+              className={styles.chip}
+              data-active={activeFolderId === folder.id}
+              aria-pressed={activeFolderId === folder.id}
+              onClick={() => onSelect(folder.id)}
+            >
+              <Icon name="folder" size={13} />
               {folder.name}
             </button>
             <DropdownMenu
@@ -83,7 +103,8 @@ export function FolderRail({ folders, activeFolderId, onSelect, onCreate, onRena
         />
       ) : (
         <button className={styles.addChip} onClick={() => setCreating(true)}>
-          + Tema
+          <Icon name="plus" size={13} />
+          Tema
         </button>
       )}
 

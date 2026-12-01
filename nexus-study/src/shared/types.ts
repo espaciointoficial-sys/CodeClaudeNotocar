@@ -505,6 +505,167 @@ export interface SystemLatency {
   error?: string;
 }
 
+// ---- Inteligencia artificial ----
+// Dos mundos distintos, y la interfaz no los mezcla:
+//   · Asistentes (Antigravity, Claude, Codex…): aplicaciones instaladas en el equipo. Nexus solo
+//     comprueba si están y las abre; la conversación ocurre dentro de cada aplicación, con su
+//     propia cuenta y sus propios servidores. Nexus no lee su configuración ni sus datos.
+//   · Modelos locales (Ollama): se ejecutan en este ordenador. Nexus habla con ellos solo a través
+//     de 127.0.0.1, así que las conversaciones no salen del equipo.
+
+export interface AssistantInfo {
+  id: string;
+  name: string;
+  vendor: string;
+  description: string;
+  /** cloud: responde desde los servidores del proveedor. local: se ejecuta en este equipo. */
+  runs: 'cloud' | 'local';
+  /** app: abre la aplicación. terminal: abre una consola en una carpeta que elige el usuario. */
+  launch: 'app' | 'terminal';
+  installed: boolean;
+}
+
+export interface OllamaModel {
+  name: string;
+  sizeBytes: number;
+  family: string | null;
+  parameterSize: string | null;
+  quantization: string | null;
+  contextLength: number | null;
+  /** Lo que el modelo declara saber hacer: "completion", "tools", "vision", "thinking"… */
+  capabilities: string[];
+  modifiedAt: string | null;
+}
+
+/** Un modelo cargado ahora mismo en memoria. */
+export interface OllamaRunningModel {
+  name: string;
+  sizeBytes: number;
+  /** Parte del modelo que está en la memoria de la gráfica. */
+  vramBytes: number;
+  expiresAt: string | null;
+}
+
+export interface OllamaStatus {
+  /** false si Ollama no está instalado o no está en marcha. */
+  reachable: boolean;
+  version: string | null;
+  models: OllamaModel[];
+  running: OllamaRunningModel[];
+}
+
+export type ChatRole = 'system' | 'user' | 'assistant';
+
+export interface ChatMessage {
+  role: ChatRole;
+  content: string;
+}
+
+export interface ChatRequest {
+  model: string;
+  messages: ChatMessage[];
+  /** Solo para modelos con capacidad "thinking": pide su razonamiento por separado. */
+  think?: boolean;
+  /** 0–2. Sin valor, el modelo usa el suyo por defecto. */
+  temperature?: number;
+  /** Cuánto se queda el modelo en memoria tras responder. Sin valor, lo que diga Ollama (5 min). */
+  keepAlive?: KeepAlive;
+}
+
+/** unload: se libera nada más responder · forever: se queda cargado hasta liberarlo a mano. */
+export type KeepAlive = 'unload' | '5m' | '30m' | 'forever';
+
+export interface ChatStats {
+  promptTokens: number | null;
+  outputTokens: number | null;
+  totalMs: number | null;
+  /** Tiempo que tardó en cargarse el modelo en memoria; alto la primera vez. */
+  loadMs: number | null;
+  tokensPerSecond: number | null;
+}
+
+/** Eventos que el proceso principal envía mientras responde un modelo local. */
+export type ChatEvent =
+  | { requestId: string; type: 'delta'; content: string; thinking: string }
+  | { requestId: string; type: 'done'; stats: ChatStats }
+  | { requestId: string; type: 'error'; message: string }
+  | { requestId: string; type: 'aborted' };
+
+// ---- Agentes: conversar con Claude y Codex desde Nexus ----
+// Nexus ejecuta la herramienta de línea de órdenes de cada agente en modo no interactivo. Al ser la
+// misma herramienta que el usuario ya usa, carga su cuenta, sus plugins, skills, servidores MCP,
+// hooks y agentes sin que Nexus tenga que leer ni copiar nada. De Antigravity se usa su agente de
+// línea de órdenes (agy), el mismo que lanza su editor.
+
+export type AgentEngine = 'claude' | 'codex' | 'antigravity';
+export type AgentEffort = 'low' | 'medium' | 'high' | 'xhigh' | 'max';
+/** read: solo leer y planificar · edit: puede editar archivos de la carpeta · auto: decide su clasificador. */
+export type AgentPermission = 'read' | 'edit' | 'auto';
+
+export interface AgentEngineInfo {
+  id: AgentEngine;
+  name: string;
+  vendor: string;
+  installed: boolean;
+  version: string | null;
+  canChat: boolean;
+  note: string | null;
+}
+
+/** Lo que el agente tenía cargado la última vez que se habló con él desde Nexus. */
+export interface AgentCapabilities {
+  engine: AgentEngine;
+  model: string | null;
+  version: string | null;
+  plugins: { name: string; version: string | null; source: string | null }[];
+  skills: string[];
+  slashCommands: string[];
+  mcpServers: { name: string; status: string; source: string | null }[];
+  agents: string[];
+  toolsCount: number;
+  updatedAt: string;
+}
+
+export interface AgentRequest {
+  engine: AgentEngine;
+  prompt: string;
+  /** Carpeta de trabajo. Solo se aceptan la de Nexus y las elegidas con el diálogo del sistema. */
+  folder: string;
+  /** Alias o nombre del modelo; vacío = el predeterminado de la configuración del agente. */
+  model?: string;
+  effort?: AgentEffort;
+  permission?: AgentPermission;
+  /** Instrucciones extra que se añaden a las del agente (por ejemplo, las del modo de trabajo). */
+  systemPrompt?: string;
+  /** Sesión (Claude) o hilo (Codex) que continuar, para que recuerde la conversación. */
+  resumeId?: string;
+}
+
+export type AgentEvent =
+  | { requestId: string; type: 'session'; sessionId: string; model: string | null }
+  | { requestId: string; type: 'delta'; text: string }
+  | { requestId: string; type: 'tool'; name: string; detail: string }
+  | { requestId: string; type: 'notice'; text: string }
+  | {
+      requestId: string;
+      type: 'done';
+      costUsd: number | null;
+      durationMs: number | null;
+      inputTokens: number | null;
+      outputTokens: number | null;
+      /** Texto final completo, por si alguna parte no llegó en streaming. */
+      resultText: string | null;
+    }
+  | { requestId: string; type: 'error'; message: string }
+  | { requestId: string; type: 'aborted' };
+
+export interface AgentWorkspace {
+  /** Carpeta propia de Nexus, para conversar sin abrir ningún proyecto. */
+  defaultFolder: string;
+  /** Carpetas que el usuario ha elegido alguna vez con el diálogo del sistema. */
+  folders: string[];
+}
+
 // ---- Actualizaciones de la aplicación ----
 
 export type UpdateState =

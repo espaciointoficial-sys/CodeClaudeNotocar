@@ -1,7 +1,10 @@
-import { memo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { PageHeader } from '../components/layout/PageHeader';
 import { Button } from '../components/ui/Button';
 import { Icon, type IconName } from '../components/ui/Icon';
+import { NavSidebar, type NavGroup } from '../components/layout/NavSidebar';
+import { WorkspaceShell } from '../components/layout/WorkspaceShell';
+import type { SpaceId } from '../spaces/spaces';
 import { formatTime } from '../lib/format';
 import { SystemMonitorProvider, useSystemMonitor } from './SystemContext';
 import { Overview } from './pages/Overview';
@@ -14,8 +17,6 @@ import { Battery } from './pages/Battery';
 import { Security } from './pages/Security';
 import { QuickActions } from './pages/QuickActions';
 import { SystemSettings } from './pages/SystemSettings';
-import styles from './System.module.css';
-import nav from '../components/layout/Sidebar.module.css';
 
 export type SystemPage =
   | 'overview'
@@ -54,55 +55,23 @@ const PAGE_TITLES: Record<SystemPage, string> = Object.fromEntries(
   PAGES.map((page) => [page.key, page.label]),
 ) as Record<SystemPage, string>;
 
-interface SidebarProps {
-  page: SystemPage;
-  onNavigate: (page: SystemPage) => void;
-  onExitSpace: () => void;
-  /** En un equipo sin batería esa pantalla no tiene nada que contar, así que no se ofrece. */
-  showBattery: boolean;
+/** Los diez apartados, agrupados por lo que el usuario busca: vigilar, inspeccionar o actuar. */
+const NAV_GROUPS: NavGroup<SystemPage>[] = [
+  { label: 'Monitor', items: ['overview', 'performance', 'processes'].map(toItem) },
+  { label: 'Equipo', items: ['storage', 'network', 'hardware', 'battery'].map(toItem) },
+  { label: 'Herramientas', items: ['security', 'actions', 'settings'].map(toItem) },
+];
+
+function toItem(key: string) {
+  const page = PAGES.find((item) => item.key === key)!;
+  return { key: page.key, label: page.label, icon: page.icon };
 }
 
-// memo: la barra lateral no depende de las métricas, así que no tiene por qué repintarse cada vez
-// que llega una muestra nueva.
-const SystemSidebar = memo(function SystemSidebar({ page, onNavigate, onExitSpace, showBattery }: SidebarProps) {
-  const items = PAGES.filter((item) => item.key !== 'battery' || showBattery);
-  return (
-    <nav className={nav.sidebar} aria-label="Navegación del espacio Sistema">
-      <div className={nav.brand}>
-        <span className={nav.brandMark}>
-          <Icon name="monitor" size={18} />
-        </span>
-        <span className={nav.brandName}>Sistema</span>
-      </div>
-
-      <div className={nav.navScroll}>
-        <ul className={nav.navList}>
-          {items.map((item) => (
-            <li key={item.key}>
-              <button
-                className={nav.navItem}
-                data-active={page === item.key}
-                onClick={() => onNavigate(item.key)}
-              >
-                <span className={nav.navIcon}>
-                  <Icon name={item.icon} size={17} />
-                </span>
-                {item.label}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div className={nav.footer}>
-        <button className={nav.quickAction} onClick={onExitSpace} data-tooltip="Cambiar de espacio">
-          <Icon name="grid" size={15} />
-          Cambiar de espacio
-        </button>
-      </div>
-    </nav>
-  );
-});
+// Sin batería, esa entrada no tiene nada que contar; se calcula una vez para no rehacer la lista.
+const NAV_GROUPS_NO_BATTERY: NavGroup<SystemPage>[] = NAV_GROUPS.map((group) => ({
+  ...group,
+  items: group.items.filter((item) => item.key !== 'battery'),
+}));
 
 function SystemBody({ page }: { page: SystemPage }) {
   switch (page) {
@@ -129,7 +98,13 @@ function SystemBody({ page }: { page: SystemPage }) {
   }
 }
 
-function SystemShell({ active, onExitSpace }: { active: boolean; onExitSpace: () => void }) {
+function SystemShell({
+  active,
+  onSwitchSpace,
+}: {
+  active: boolean;
+  onSwitchSpace: (target: SpaceId | 'selector') => void;
+}) {
   const [page, setPage] = useState<SystemPage>('overview');
   const { snapshot, battery, intervalMs, refresh } = useSystemMonitor();
 
@@ -139,6 +114,8 @@ function SystemShell({ active, onExitSpace }: { active: boolean; onExitSpace: ()
   // Si el equipo resulta no tener batería mientras estabas en esa pantalla, se vuelve al resumen
   // en lugar de dejar una sección vacía sin salida en el menú.
   const currentPage = page === 'battery' && !showBattery ? 'overview' : page;
+  const select = useCallback((key: SystemPage) => setPage(key), []);
+  const groups = useMemo(() => (showBattery ? NAV_GROUPS : NAV_GROUPS_NO_BATTERY), [showBattery]);
 
   const updatedLabel =
     intervalMs === null
@@ -148,24 +125,32 @@ function SystemShell({ active, onExitSpace }: { active: boolean; onExitSpace: ()
         : 'Leyendo datos del equipo…';
 
   return (
-    <div className={`${styles.workspace} ${active ? '' : styles.hidden}`}>
-      <SystemSidebar page={currentPage} onNavigate={setPage} onExitSpace={onExitSpace} showBattery={showBattery} />
-      <main className={styles.content}>
-        <PageHeader
-          title={PAGE_TITLES[currentPage]}
-          description={`${meta?.description ?? ''} · ${updatedLabel}`}
-          actions={
-            <Button onClick={refresh} data-tooltip="Volver a leer ahora">
-              <Icon name="refresh" size={15} />
-              Actualizar
-            </Button>
-          }
+    <WorkspaceShell
+      active={active}
+      sidebar={
+        <NavSidebar
+          space="system"
+          groups={groups}
+          active={currentPage}
+          onSelect={select}
+          onSwitchSpace={onSwitchSpace}
         />
-        <div className="page-body">
-          <SystemBody page={currentPage} />
-        </div>
-      </main>
-    </div>
+      }
+    >
+      <PageHeader
+        title={PAGE_TITLES[currentPage]}
+        description={`${meta?.description ?? ''} · ${updatedLabel}`}
+        actions={
+          <Button onClick={refresh} data-tooltip="Volver a leer ahora">
+            <Icon name="refresh" size={15} />
+            Actualizar
+          </Button>
+        }
+      />
+      <div className="page-body">
+        <SystemBody page={currentPage} />
+      </div>
+    </WorkspaceShell>
   );
 }
 
@@ -173,10 +158,16 @@ function SystemShell({ active, onExitSpace }: { active: boolean; onExitSpace: ()
  * Espacio Sistema. Mientras `active` sea falso el proveedor no consulta nada: el espacio se queda
  * montado para conservar la pantalla y el historial, pero sin ningún temporizador en marcha.
  */
-export function SystemWorkspace({ active, onExitSpace }: { active: boolean; onExitSpace: () => void }) {
+export function SystemWorkspace({
+  active,
+  onSwitchSpace,
+}: {
+  active: boolean;
+  onSwitchSpace: (target: SpaceId | 'selector') => void;
+}) {
   return (
     <SystemMonitorProvider active={active}>
-      <SystemShell active={active} onExitSpace={onExitSpace} />
+      <SystemShell active={active} onSwitchSpace={onSwitchSpace} />
     </SystemMonitorProvider>
   );
 }

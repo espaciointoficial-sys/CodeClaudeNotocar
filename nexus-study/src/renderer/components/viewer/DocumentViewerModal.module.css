@@ -1,40 +1,83 @@
+/* Visor a pantalla completa. Todo usa tokens que siguen al tema: el lienzo es --bg-sunken y las
+   barras son --bg-surface, así los controles siempre quedan sobre una superficie con su contraste
+   validado, tanto en claro como en oscuro. */
 .overlay {
   position: fixed;
   inset: 0;
-  background: var(--bg-app);
   z-index: 800;
   display: flex;
   flex-direction: column;
+  background: var(--bg-sunken);
 }
 
 .header {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--border);
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
   background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
   flex-shrink: 0;
 }
 
 .closeButton {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
+  padding: 6px var(--space-3) 6px var(--space-2);
   background: none;
   border: none;
-  font-size: 13px;
-  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
   font-weight: 600;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  transition:
+    color var(--ease-fast),
+    background-color var(--ease-fast);
 }
 
 .closeButton:hover {
-  color: var(--accent);
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.divider {
+  width: 1px;
+  height: 20px;
+  background: var(--border-strong);
+  flex-shrink: 0;
+}
+
+.titleWrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.fileIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.fileIcon[data-kind='image'] {
+  background: var(--info-soft);
+  color: var(--info);
 }
 
 .title {
-  flex: 1;
-  font-size: 15px;
+  min-width: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -43,22 +86,41 @@
 .headerActions {
   display: flex;
   gap: var(--space-2);
+  flex-shrink: 0;
 }
 
 .headerActions button {
-  background: var(--bg-subtle);
-  border: 1px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px var(--space-3);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  padding: 6px 12px;
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--text-secondary);
+  transition:
+    color var(--ease-fast),
+    background-color var(--ease-fast),
+    border-color var(--ease-fast);
+}
+
+.headerActions button:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
 }
 
 .headerActions button[data-active='true'] {
   background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
   color: var(--accent);
-  border-color: var(--accent);
+}
+
+.closeButton:focus-visible,
+.headerActions button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .body {
@@ -69,39 +131,49 @@
 
 .viewerArea {
   flex: 1;
+  min-width: 0;
   overflow: hidden;
 }
 
+/* Controles flotantes del modo estudio: van sobre el documento, así que llevan superficie elevada,
+   borde marcado y sombra grande para separarse de cualquier página que haya detrás. */
 .studyOverlay {
   position: fixed;
   bottom: var(--space-5);
   right: var(--space-5);
+  z-index: 850;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: var(--space-3);
-  z-index: 850;
 }
 
 .exitStudy {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
+  padding: var(--space-2) var(--space-4);
   background: var(--bg-surface-raised);
   border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  padding: 8px 16px;
-  font-size: 12.5px;
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-lg);
+  font-size: var(--text-sm);
   font-weight: 600;
-  box-shadow: var(--shadow-md);
+  color: var(--text-primary);
+  transition: background-color var(--ease-fast);
 }
 
 .exitStudy:hover {
   background: var(--bg-hover);
 }
 
+.exitStudy:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-lg), var(--focus-ring);
+}
+
 .studyPomodoro {
-  width: 220px;
-  box-shadow: var(--shadow-md);
-  border-radius: var(--radius-md);
+  width: 240px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
 }

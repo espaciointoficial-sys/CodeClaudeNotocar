@@ -1,26 +1,36 @@
+/* El envoltorio y su margen inferior se mantienen: las rejillas de formularios (por ejemplo, la de
+   Ajustes) cuentan con él, y global.css usa data-invalid para teñir el control de rojo. */
 .field {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
   margin-bottom: var(--space-4);
+  min-width: 0;
 }
 
 .label {
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   font-weight: 600;
+  line-height: var(--leading-tight);
   color: var(--text-secondary);
+  margin-bottom: 2px;
 }
 
 .required {
   color: var(--danger);
 }
 
+.error,
+.hint {
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+}
+
 .error {
-  font-size: 12px;
   color: var(--danger);
+  font-weight: 500;
 }
 
 .hint {
-  font-size: 12px;
   color: var(--text-muted);
 }

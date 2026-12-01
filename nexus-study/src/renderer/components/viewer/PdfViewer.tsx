@@ -120,54 +120,60 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
   return (
     <div className={styles.wrap}>
       <div className={styles.toolbar}>
-        <button onClick={() => goToPage(page - 1)} disabled={page <= 1} aria-label="Página anterior" data-tooltip="Página anterior">
-          <Icon name="chevron-left" size={16} />
-        </button>
-        <form
-          className={styles.pageForm}
-          onSubmit={(e) => {
-            e.preventDefault();
-            goToPage(Number(pageInput) || 1);
-          }}
-        >
-          <input
-            className={styles.pageInput}
-            value={pageInput}
-            onChange={(e) => setPageInput(e.target.value)}
-            aria-label="Ir a la página"
-          />
-          <span>/ {numPages || '…'}</span>
-        </form>
-        <button onClick={() => goToPage(page + 1)} disabled={page >= numPages} aria-label="Página siguiente" data-tooltip="Página siguiente">
-          <Icon name="chevron-right" size={16} />
-        </button>
+        <div className={styles.group}>
+          <button onClick={() => goToPage(page - 1)} disabled={page <= 1} aria-label="Página anterior" data-tooltip="Página anterior">
+            <Icon name="chevron-left" size={16} />
+          </button>
+          <form
+            className={styles.pageForm}
+            onSubmit={(e) => {
+              e.preventDefault();
+              goToPage(Number(pageInput) || 1);
+            }}
+          >
+            <input
+              className={styles.pageInput}
+              value={pageInput}
+              onChange={(e) => setPageInput(e.target.value)}
+              aria-label="Ir a la página"
+            />
+            <span>/ {numPages || '…'}</span>
+          </form>
+          <button onClick={() => goToPage(page + 1)} disabled={page >= numPages} aria-label="Página siguiente" data-tooltip="Página siguiente">
+            <Icon name="chevron-right" size={16} />
+          </button>
+        </div>
         <div className={styles.zoomGroup}>
-          <button
-            onClick={() => {
-              setFitMode('custom');
-              setCustomScale((s) => Math.max(0.4, s - 0.15));
-            }}
-            aria-label="Reducir zoom"
-            data-tooltip="Reducir zoom"
-          >
-            <Icon name="zoom-out" size={16} />
-          </button>
-          <button
-            onClick={() => {
-              setFitMode('custom');
-              setCustomScale((s) => Math.min(3, s + 0.15));
-            }}
-            aria-label="Aumentar zoom"
-            data-tooltip="Aumentar zoom"
-          >
-            <Icon name="zoom-in" size={16} />
-          </button>
-          <button data-active={fitMode === 'width'} onClick={() => setFitMode('width')}>
-            Ajustar al ancho
-          </button>
-          <button data-active={fitMode === 'page'} onClick={() => setFitMode('page')}>
-            Ajustar a página
-          </button>
+          <div className={styles.group}>
+            <button
+              onClick={() => {
+                setFitMode('custom');
+                setCustomScale((s) => Math.max(0.4, s - 0.15));
+              }}
+              aria-label="Reducir zoom"
+              data-tooltip="Reducir zoom"
+            >
+              <Icon name="zoom-out" size={16} />
+            </button>
+            <button
+              onClick={() => {
+                setFitMode('custom');
+                setCustomScale((s) => Math.min(3, s + 0.15));
+              }}
+              aria-label="Aumentar zoom"
+              data-tooltip="Aumentar zoom"
+            >
+              <Icon name="zoom-in" size={16} />
+            </button>
+          </div>
+          <div className={styles.group}>
+            <button data-active={fitMode === 'width'} aria-pressed={fitMode === 'width'} onClick={() => setFitMode('width')}>
+              Ajustar al ancho
+            </button>
+            <button data-active={fitMode === 'page'} aria-pressed={fitMode === 'page'} onClick={() => setFitMode('page')}>
+              Ajustar a página
+            </button>
+          </div>
         </div>
       </div>
 
@@ -176,9 +182,15 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
           <canvas ref={canvasRef} />
         </div>
         {showPagePanel && numPages > 0 && (
-          <div className={styles.pagePanel}>
+          <div className={styles.pagePanel} role="group" aria-label="Páginas">
             {Array.from({ length: numPages }, (_, i) => i + 1).map((n) => (
-              <button key={n} data-active={n === page} onClick={() => goToPage(n)}>
+              <button
+                key={n}
+                data-active={n === page}
+                aria-current={n === page ? 'page' : undefined}
+                aria-label={`Página ${n}`}
+                onClick={() => goToPage(n)}
+              >
                 {n}
               </button>
             ))}

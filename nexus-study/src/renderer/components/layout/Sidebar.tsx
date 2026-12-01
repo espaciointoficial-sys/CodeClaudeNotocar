@@ -1,23 +1,14 @@
-import { memo, useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import type { View } from '../../App';
+import type { SpaceId } from '../../spaces/spaces';
 import { PomodoroMiniWidget } from '../pomodoro/PomodoroMiniWidget';
 import { usePomodoro } from '../../contexts/PomodoroContext';
 import { useToast } from '../../contexts/ToastContext';
-import { Icon, type IconName } from '../ui/Icon';
-import styles from './Sidebar.module.css';
+import { NavSidebar, SidebarAction, SidebarSection, type NavGroup } from './NavSidebar';
 
-interface NavItem {
-  key: View['name'];
-  label: string;
-  icon: IconName;
-}
+type StudyPage = View['name'];
 
-interface NavGroup {
-  label: string;
-  items: NavItem[];
-}
-
-const NAV_GROUPS: NavGroup[] = [
+const NAV_GROUPS: NavGroup<StudyPage>[] = [
   {
     label: 'Estudio',
     items: [
@@ -44,63 +35,19 @@ const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-const COLLAPSE_STORAGE_KEY = 'nexus.sidebarCollapsed';
-
 interface SidebarProps {
   activeView: View['name'];
   onNavigate: (view: View) => void;
-  /** Vuelve al selector inicial. El espacio no se cierra: sigue montado con todo su estado. */
-  onExitSpace: () => void;
+  /** Cambia de espacio o vuelve al selector. Este espacio no se cierra: sigue montado con su estado. */
+  onSwitchSpace: (target: SpaceId | 'selector') => void;
 }
 
-// memo: mientras el Pomodoro corre, la barra lateral se repinta cada segundo por el temporizador.
-// La lista de navegación no cambia en ese tic, así que se evita rehacerla 60 veces por minuto.
-const NavList = memo(function NavList({
-  items,
-  activeView,
-  onNavigate,
-  collapsed,
-}: Pick<SidebarProps, 'activeView' | 'onNavigate'> & { items: NavItem[]; collapsed: boolean }) {
-  return (
-    <ul className={styles.navList}>
-      {items.map((item) => (
-        <li key={item.key}>
-          <button
-            className={styles.navItem}
-            data-active={activeView === item.key}
-            aria-label={item.label}
-            data-tooltip={collapsed ? item.label : undefined}
-            onClick={() => onNavigate({ name: item.key } as View)}
-          >
-            <span className={styles.navIcon}>
-              <Icon name={item.icon} size={17} />
-            </span>
-            {!collapsed && item.label}
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
-});
-
-export function Sidebar({ activeView, onNavigate, onExitSpace }: SidebarProps) {
+/** Barra lateral del espacio Estudio: la navegación común más sus acciones rápidas y el Pomodoro. */
+export function Sidebar({ activeView, onNavigate, onSwitchSpace }: SidebarProps) {
   const pomodoro = usePomodoro();
   const { showToast } = useToast();
-  const [collapsed, setCollapsed] = useState(() => {
-    try {
-      return localStorage.getItem(COLLAPSE_STORAGE_KEY) === '1';
-    } catch {
-      return false;
-    }
-  });
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(COLLAPSE_STORAGE_KEY, collapsed ? '1' : '0');
-    } catch {
-      /* almacenamiento no disponible: la preferencia simplemente no persiste */
-    }
-  }, [collapsed]);
+  const select = useCallback((key: StudyPage) => onNavigate({ name: key } as View), [onNavigate]);
 
   const importNotes = () => {
     showToast('Elige una asignatura para importar un apunte.', 'info');
@@ -114,80 +61,35 @@ export function Sidebar({ activeView, onNavigate, onExitSpace }: SidebarProps) {
     }
   };
 
+  const running = pomodoro.status === 'running';
+
   return (
-    <nav className={styles.sidebar} data-collapsed={collapsed} aria-label="Navegación principal">
-      <div className={styles.brand}>
-        <span className={styles.brandMark}>
-          <Icon name="book" size={18} />
-        </span>
-        {!collapsed && <span className={styles.brandName}>Nexus Study</span>}
-        <button
-          className={styles.collapseToggle}
-          onClick={() => setCollapsed((v) => !v)}
-          aria-label={collapsed ? 'Expandir barra lateral' : 'Contraer barra lateral'}
-          data-tooltip={collapsed ? 'Expandir' : undefined}
-        >
-          <Icon name={collapsed ? 'chevron-right' : 'chevron-left'} size={14} />
-        </button>
-      </div>
-
-      <div className={styles.navScroll}>
-        {NAV_GROUPS.map((group, i) => (
-          <div className={styles.navGroup} key={group.label}>
-            {!collapsed && <span className={styles.groupLabel}>{group.label}</span>}
-            <NavList items={group.items} activeView={activeView} onNavigate={onNavigate} collapsed={collapsed} />
-            {collapsed && i < NAV_GROUPS.length - 1 && <div className={styles.divider} />}
-          </div>
-        ))}
-
-        <div className={styles.quickActions}>
-          {!collapsed && <span className={styles.groupLabel}>Acciones rápidas</span>}
-          <button
-            className={styles.quickAction}
+    <NavSidebar
+      space="study"
+      groups={NAV_GROUPS}
+      // La ficha de una asignatura no tiene entrada propia: se marca Asignaturas, que es de donde se llega.
+      active={activeView === 'subjectDetail' ? 'subjects' : activeView}
+      onSelect={select}
+      onSwitchSpace={onSwitchSpace}
+      extra={(collapsed) => (
+        <SidebarSection label="Acciones rápidas" collapsed={collapsed}>
+          <SidebarAction
+            icon="plus"
+            label="Nueva asignatura"
+            collapsed={collapsed}
             onClick={() => onNavigate({ name: 'subjects', openCreateToken: Date.now() })}
-            aria-label="Nueva asignatura"
-            data-tooltip={collapsed ? 'Nueva asignatura' : undefined}
-          >
-            <Icon name="plus" size={15} />
-            {!collapsed && 'Nueva asignatura'}
-          </button>
-          <button
-            className={styles.quickAction}
-            onClick={importNotes}
-            aria-label="Importar apuntes"
-            data-tooltip={collapsed ? 'Importar apuntes' : undefined}
-          >
-            <Icon name="paperclip" size={15} />
-            {!collapsed && 'Importar apuntes'}
-          </button>
-          <button
-            className={styles.quickAction}
+          />
+          <SidebarAction icon="paperclip" label="Importar apuntes" collapsed={collapsed} onClick={importNotes} />
+          <SidebarAction
+            icon="play"
+            label={running ? 'Sesión en curso' : 'Iniciar sesión de estudio'}
+            collapsed={collapsed}
             onClick={startStudySession}
-            disabled={pomodoro.status === 'running'}
-            aria-label="Iniciar sesión de estudio"
-            data-tooltip={collapsed ? 'Iniciar sesión de estudio' : undefined}
-          >
-            <Icon name="play" size={15} />
-            {!collapsed && (pomodoro.status === 'running' ? 'Sesión en curso' : 'Iniciar sesión de estudio')}
-          </button>
-        </div>
-      </div>
-
-      <div className={styles.spaceSwitch}>
-        <button
-          className={styles.quickAction}
-          onClick={onExitSpace}
-          aria-label="Cambiar de espacio"
-          data-tooltip="Cambiar de espacio"
-        >
-          <Icon name="grid" size={15} />
-          {!collapsed && 'Cambiar de espacio'}
-        </button>
-      </div>
-
-      <div className={styles.footer}>
-        <PomodoroMiniWidget compact={collapsed} />
-      </div>
-    </nav>
+            disabled={running}
+          />
+        </SidebarSection>
+      )}
+      footer={(collapsed) => <PomodoroMiniWidget compact={collapsed} />}
+    />
   );
 }

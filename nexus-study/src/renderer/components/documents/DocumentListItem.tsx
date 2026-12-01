@@ -40,7 +40,7 @@ export function DocumentListItem({
   return (
     <div className={styles.item}>
       <button className={styles.main} onClick={onOpen}>
-        <span className={styles.icon}>
+        <span className={styles.icon} data-kind={document.fileType === 'pdf' ? 'pdf' : 'image'}>
           <Icon name={FILE_ICON[document.fileType] ?? 'file'} size={20} />
         </span>
         <div className={styles.info}>

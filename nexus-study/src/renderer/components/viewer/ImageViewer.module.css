@@ -4,27 +4,62 @@
   height: 100%;
 }
 
+/* Misma barra que la del PDF, para que los dos visores se manejen igual. */
 .toolbar {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-2) var(--space-3);
-  border-bottom: 1px solid var(--border);
   background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
   flex-shrink: 0;
-  font-size: 12.5px;
-  color: var(--text-secondary);
+}
+
+.group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
 }
 
 .toolbar button {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border);
+  min-width: 30px;
+  height: 28px;
+  padding: 0 var(--space-2);
+  background: transparent;
+  border: none;
   border-radius: var(--radius-sm);
-  padding: 5px 10px;
-  font-size: 13px;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition:
+    color var(--ease-fast),
+    background-color var(--ease-fast),
+    box-shadow var(--ease-fast);
+}
+
+.toolbar button:hover {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.toolbar button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.zoomValue {
+  min-width: 48px;
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .canvasArea {
@@ -33,19 +68,31 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--bg-app);
+  background: var(--bg-sunken);
   cursor: grab;
 }
 
+.canvasArea:active {
+  cursor: grabbing;
+}
+
+/* Sin transición a propósito: al arrastrar, la imagen sigue al puntero sin quedarse atrás. */
 .image {
   max-width: 90%;
   max-height: 90%;
-  transition: transform 40ms linear;
+  border-radius: var(--radius-xs);
+  box-shadow: var(--shadow-lg);
   user-select: none;
 }
 
 .error {
-  padding: var(--space-6);
-  text-align: center;
+  max-width: 440px;
+  margin: var(--space-6) auto;
+  padding: var(--space-4) var(--space-5);
+  background: var(--danger-soft);
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
+  border-radius: var(--radius-lg);
   color: var(--danger);
+  font-size: var(--text-sm);
+  text-align: center;
 }

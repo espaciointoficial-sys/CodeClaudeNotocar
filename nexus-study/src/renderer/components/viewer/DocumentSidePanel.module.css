@@ -1,26 +1,44 @@
 .panel {
-  width: 300px;
-  border-left: 1px solid var(--border);
-  background: var(--bg-surface);
+  width: 320px;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border);
 }
 
+/* Mismas pestañas subrayadas que la ficha de asignatura. La línea inferior es una sombra interior
+   para que el subrayado activo se pinte encima en vez de sumarse a ella. */
 .tabs {
   display: flex;
-  border-bottom: 1px solid var(--border);
+  gap: var(--space-1);
+  padding: 0 var(--space-3);
+  box-shadow: inset 0 -1px 0 var(--border);
+  flex-shrink: 0;
 }
 
 .tabs button {
   flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: var(--space-3) var(--space-2) calc(var(--space-3) - 2px);
   background: none;
   border: none;
-  padding: var(--space-3);
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--text-secondary);
   border-bottom: 2px solid transparent;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition:
+    color var(--ease-fast),
+    border-color var(--ease-fast);
+}
+
+.tabs button:hover {
+  color: var(--text-primary);
+  border-bottom-color: var(--border-strong);
 }
 
 .tabs button[data-active='true'] {
@@ -28,31 +46,95 @@
   border-bottom-color: var(--accent);
 }
 
+.tabs button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+
+.count {
+  padding: 0 6px;
+  border-radius: var(--radius-full);
+  background: var(--bg-sunken);
+  color: var(--text-secondary);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabs button[data-active='true'] .count {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
 .notes {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: var(--space-3);
+  gap: var(--space-2);
+  padding: var(--space-4);
 }
 
 .textarea {
   flex: 1;
-  border: none;
   resize: none;
-  font-size: 13px;
-  line-height: 1.6;
-  background: none;
+  padding: var(--space-3);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed);
+  transition:
+    border-color var(--ease-fast),
+    box-shadow var(--ease-fast);
 }
 
-.saveIndicator {
-  font-size: 11px;
+.textarea::placeholder {
   color: var(--text-muted);
-  padding-top: var(--space-2);
+}
+
+.textarea:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+/* Altura mínima fija para que el texto de guardado no empuje la nota al aparecer. */
+.saveIndicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 18px;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.saveIndicator::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--warning);
+}
+
+.saveIndicator[data-state='saved']::before {
+  background: var(--success);
+}
+
+.saveIndicator[data-state='idle']::before {
+  display: none;
 }
 
 .bookmarks {
   flex: 1;
-  padding: var(--space-3);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
   overflow-y: auto;
 }
 
@@ -60,12 +142,17 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  margin-bottom: var(--space-3);
+  padding: var(--space-3);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
 }
 
 .empty {
-  font-size: 12.5px;
+  padding: var(--space-5) var(--space-3);
+  font-size: var(--text-sm);
   color: var(--text-muted);
+  text-align: center;
 }
 
 .bookmarkList {
@@ -74,39 +161,91 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
 }
 
 .bookmarkList li {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
+  margin: 2px 0;
+  border-radius: var(--radius-sm);
+  transition: background-color var(--ease-fast);
 }
 
-.bookmarkList li button:first-child {
+.bookmarkList li + li {
+  border-top: 1px solid var(--border);
+}
+
+.bookmarkList li:hover {
+  background: var(--bg-hover);
+}
+
+.jump {
   flex: 1;
-  text-align: left;
-  background: var(--bg-subtle);
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background: none;
   border: none;
   border-radius: var(--radius-sm);
-  padding: 6px 10px;
-  font-size: 12.5px;
+  text-align: left;
+  font-size: var(--text-sm);
+  color: var(--text-primary);
 }
 
-.bookmarkList li button:first-child:hover {
-  background: var(--bg-hover);
+.jump:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.pageBadge {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  background: var(--bg-sunken);
+  color: var(--text-secondary);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* El marcador de la página que tienes abierta se resalta para orientarte en la lista. */
+.bookmarkList li[data-current='true'] .pageBadge {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.bookmarkLabel {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .removeBookmark {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
   background: none;
   border: none;
+  border-radius: var(--radius-sm);
   color: var(--text-muted);
-  padding: 4px 6px;
+  transition:
+    color var(--ease-fast),
+    background-color var(--ease-fast);
 }
 
 .removeBookmark:hover {
+  background: var(--danger-soft);
   color: var(--danger);
+}
+
+.removeBookmark:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }

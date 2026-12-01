@@ -5,11 +5,12 @@ import { PageHeader } from '../components/layout/PageHeader';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Spinner } from '../components/ui/Spinner';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
+import { Icon } from '../components/ui/Icon';
 import { DocumentListItem } from '../components/documents/DocumentListItem';
 import { DocumentMetaForm } from '../components/documents/DocumentMetaForm';
 import { useToast } from '../contexts/ToastContext';
 import { useViewer } from '../contexts/ViewerContext';
-import { daysAgoTimestamp } from '../lib/format';
+import { daysAgoTimestamp, pluralize } from '../lib/format';
 import styles from './Library.module.css';
 
 type SortKey = 'relevance' | 'lastOpenedAt' | 'importedAt' | 'name';
@@ -127,46 +128,79 @@ export function Library({ focusSearch }: { focusSearch?: boolean }) {
     <div>
       <PageHeader title="Biblioteca" description="Busca entre todos tus apuntes, sin importar la asignatura." />
       <div className="page-body">
+        {/* Dos niveles: la búsqueda ocupa toda la anchura porque es lo principal de la pantalla,
+            y los filtros quedan debajo, agrupados, con el número de resultados al final. */}
         <div className={styles.toolbar}>
-          <input
-            ref={searchRef}
-            className="input"
-            placeholder="Buscar por título, etiqueta, nombre de archivo o contenido del PDF…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            style={{ maxWidth: 320 }}
-          />
-          <select className="select" value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
-            <option value="">Todas las asignaturas</option>
-            {subjects.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-          <select className="select" value={fileType} onChange={(e) => setFileType(e.target.value as DocumentFileType | '')}>
-            <option value="">Todos los tipos</option>
-            {ALLOWED_DOCUMENT_EXTENSIONS.map((ext) => (
-              <option key={ext} value={ext}>
-                {ext.toUpperCase()}
-              </option>
-            ))}
-          </select>
-          <select className="select" value={dateFilter} onChange={(e) => setDateFilter(e.target.value as DateFilter)}>
-            <option value="any">Cualquier fecha</option>
-            <option value="week">Última semana</option>
-            <option value="month">Último mes</option>
-          </select>
-          <select className="select" value={sortBy} onChange={(e) => setSortBy(e.target.value as SortKey)}>
-            <option value="relevance">Relevancia</option>
-            <option value="lastOpenedAt">Última apertura</option>
-            <option value="importedAt">Importación</option>
-            <option value="name">Nombre</option>
-          </select>
-          <label className={styles.favToggle}>
-            <input type="checkbox" checked={favoritesOnly} onChange={(e) => setFavoritesOnly(e.target.checked)} />
-            Solo favoritos
-          </label>
+          <div className={styles.search}>
+            <Icon name="search" size={16} />
+            <input
+              ref={searchRef}
+              className="input"
+              placeholder="Buscar por título, etiqueta, nombre de archivo o contenido del PDF…"
+              aria-label="Buscar en la biblioteca"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <div className={styles.filters}>
+            <select
+              className="select"
+              aria-label="Filtrar por asignatura"
+              value={subjectId}
+              onChange={(e) => setSubjectId(e.target.value)}
+            >
+              <option value="">Todas las asignaturas</option>
+              {subjects.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+            <select
+              className="select"
+              aria-label="Filtrar por tipo de archivo"
+              value={fileType}
+              onChange={(e) => setFileType(e.target.value as DocumentFileType | '')}
+            >
+              <option value="">Todos los tipos</option>
+              {ALLOWED_DOCUMENT_EXTENSIONS.map((ext) => (
+                <option key={ext} value={ext}>
+                  {ext.toUpperCase()}
+                </option>
+              ))}
+            </select>
+            <select
+              className="select"
+              aria-label="Filtrar por fecha de importación"
+              value={dateFilter}
+              onChange={(e) => setDateFilter(e.target.value as DateFilter)}
+            >
+              <option value="any">Cualquier fecha</option>
+              <option value="week">Última semana</option>
+              <option value="month">Último mes</option>
+            </select>
+            <select className="select" aria-label="Ordenar por" value={sortBy} onChange={(e) => setSortBy(e.target.value as SortKey)}>
+              <option value="relevance">Relevancia</option>
+              <option value="lastOpenedAt">Última apertura</option>
+              <option value="importedAt">Importación</option>
+              <option value="name">Nombre</option>
+            </select>
+            <label className={styles.favToggle} data-checked={favoritesOnly}>
+              <input
+                type="checkbox"
+                className="visually-hidden"
+                checked={favoritesOnly}
+                onChange={(e) => setFavoritesOnly(e.target.checked)}
+              />
+              <Icon name="star" size={14} filled={favoritesOnly} />
+              Solo favoritos
+            </label>
+            {visibleDocuments && (
+              <span className={styles.count}>
+                {visibleDocuments.length} {pluralize(visibleDocuments.length, 'apunte', 'apuntes')}
+              </span>
+            )}
+          </div>
         </div>
 
         {!visibleDocuments ? (

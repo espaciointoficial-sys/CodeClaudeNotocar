@@ -1,50 +1,77 @@
-.swatchRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.swatch {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  padding: 0;
-}
-
-.swatch[data-selected='true'] {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
-  border-color: var(--bg-surface);
-}
-
+.swatchRow,
 .iconRow {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
 }
 
+/* El color de cada muestra viene en línea (background y outline-color), porque es el dato. */
+.swatch {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--radius-full);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-primary) 12%, transparent);
+  transition:
+    transform var(--ease-fast),
+    box-shadow var(--ease-fast);
+}
+
+.swatch:hover {
+  transform: scale(1.08);
+}
+
+/* La muestra elegida se separa de su anillo con un borde del color del diálogo donde vive. */
+.swatch[data-selected='true'] {
+  outline-width: 2px;
+  outline-style: solid;
+  outline-offset: 2px;
+  border-color: var(--bg-surface-raised);
+}
+
+.swatch:focus-visible {
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring);
+}
+
 .iconOption {
-  width: 30px;
-  height: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-sm);
+  width: 32px;
+  height: 32px;
+  padding: 0;
   border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   background: var(--bg-surface);
-  font-size: 14px;
-  filter: saturate(0.45) opacity(0.75);
-  transition: filter 100ms ease, border-color 100ms ease;
+  color: var(--text-muted);
+  /* Los emojis usan el tamaño de texto medio para leerse bien dentro de la casilla. */
+  font-size: var(--text-md);
+  /* El filtro no se anima (no es una propiedad que se componga sin repintar): solo la opacidad. */
+  filter: saturate(0.45);
+  opacity: 0.75;
+  transition:
+    opacity var(--ease-fast),
+    background-color var(--ease-fast),
+    border-color var(--ease-fast),
+    box-shadow var(--ease-fast);
+}
+
+.iconOption:hover {
+  background: var(--bg-hover);
+  filter: none;
+  opacity: 1;
 }
 
 .iconOption[data-selected='true'] {
   border-color: var(--accent);
   background: var(--accent-soft);
   filter: none;
+  opacity: 1;
 }
 
-.iconOption:hover {
-  background: var(--bg-hover);
-  filter: none;
+.iconOption:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }

@@ -86,69 +86,100 @@ export function Home({ onNavigate }: { onNavigate: (view: View) => void }) {
 
   const isEmptyAgenda = tasksByBucket.noDate.length === 0 && BUCKET_ORDER.every((b) => tasksByBucket.map.get(b)!.length === 0 && eventsByBucket.get(b)!.length === 0);
 
+  const renderTask = (task: HomeSummary['pendingTasks'][number]) => (
+    <TaskListItem
+      key={`task-${task.id}`}
+      task={task}
+      subjectLabel={subjectById.get(task.subjectId)?.name}
+      subjectColor={subjectById.get(task.subjectId)?.color}
+      onToggleComplete={() => handleCompleteTask(task.id)}
+    />
+  );
+
   return (
     <div>
-      <div className={styles.hero}>
+      <header className={styles.hero}>
         <p className={styles.date}>{today.charAt(0).toUpperCase() + today.slice(1)}</p>
-        <h1>{greeting()}</h1>
+        <h1 className={styles.greeting}>{greeting()}</h1>
         <p className={styles.contextMessage}>{contextMessage}</p>
-        {continueDoc && (
-          <p className={styles.continueCaption}>
-            {continueDoc.title}
-            {continueSubject ? ` · ${continueSubject.name}` : ''}
-            {continueDoc.lastPage > 1 ? ` · pág. ${continueDoc.lastPage}` : ''}
-          </p>
-        )}
 
         <div className={styles.heroActions}>
-          {continueDoc ? (
-            <Button
-              variant="primary"
-              onClick={() => {
-                void window.api.documents.registerOpen(continueDoc.id);
-                openViewer(continueDoc.id);
-              }}
-            >
-              <Icon name="play" size={15} filled />
-              Continuar estudiando
-            </Button>
-          ) : fallbackSubject ? (
-            <Button variant="primary" onClick={() => onNavigate({ name: 'subjectDetail', subjectId: fallbackSubject.id })}>
-              <Icon name="play" size={15} filled />
-              Continuar con {fallbackSubject.name}
-            </Button>
-          ) : (
-            <Button variant="primary" onClick={() => goToSubjectPicker('Elige una asignatura para subir tu primer apunte.')}>
-              <Icon name="paperclip" size={15} />
-              Subir primer apunte
-            </Button>
-          )}
-          <Button onClick={() => onNavigate({ name: 'subjects', openCreateToken: Date.now() })}>
-            <Icon name="plus" size={14} />
-            Nueva asignatura
-          </Button>
-          <Button onClick={() => goToSubjectPicker('Elige una asignatura para importar un apunte.')}>
-            <Icon name="paperclip" size={14} />
-            Importar apuntes
-          </Button>
-          <Button onClick={() => goToSubjectPicker('Elige una asignatura para crear una tarea.')}>
-            <Icon name="check-circle" size={14} />
-            Crear tarea
-          </Button>
-        </div>
-      </div>
+          <div className={styles.continue}>
+            {continueDoc ? (
+              <Button
+                variant="primary"
+                onClick={() => {
+                  void window.api.documents.registerOpen(continueDoc.id);
+                  openViewer(continueDoc.id);
+                }}
+              >
+                <Icon name="play" size={15} filled />
+                Continuar estudiando
+              </Button>
+            ) : fallbackSubject ? (
+              <Button variant="primary" onClick={() => onNavigate({ name: 'subjectDetail', subjectId: fallbackSubject.id })}>
+                <Icon name="play" size={15} filled />
+                Continuar con {fallbackSubject.name}
+              </Button>
+            ) : (
+              <Button variant="primary" onClick={() => goToSubjectPicker('Elige una asignatura para subir tu primer apunte.')}>
+                <Icon name="paperclip" size={15} />
+                Subir primer apunte
+              </Button>
+            )}
+            {continueDoc && (
+              <p className={styles.continueCaption}>
+                <Icon name="file-text" size={13} />
+                <span>
+                  {continueDoc.title}
+                  {continueSubject ? ` · ${continueSubject.name}` : ''}
+                  {continueDoc.lastPage > 1 ? ` · pág. ${continueDoc.lastPage}` : ''}
+                </span>
+              </p>
+            )}
+          </div>
 
-      <div className="page-body">
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Próximas tareas y eventos</h2>
+          <div className={styles.quickActions}>
+            <Button onClick={() => onNavigate({ name: 'subjects', openCreateToken: Date.now() })}>
+              <Icon name="plus" size={14} />
+              Nueva asignatura
+            </Button>
+            <Button onClick={() => goToSubjectPicker('Elige una asignatura para importar un apunte.')}>
+              <Icon name="paperclip" size={14} />
+              Importar apuntes
+            </Button>
+            <Button onClick={() => goToSubjectPicker('Elige una asignatura para crear una tarea.')}>
+              <Icon name="check-circle" size={14} />
+              Crear tarea
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <div className={`page-body ${styles.dashboard}`}>
+        <section className={styles.main} aria-labelledby="home-agenda-title">
+          <div className={styles.sectionHead}>
+            <h2 id="home-agenda-title" className={styles.sectionTitle}>
+              Próximas tareas y eventos
+            </h2>
+            {!isEmptyAgenda && (
+              <Button variant="ghost" size="sm" onClick={() => onNavigate({ name: 'agenda' })}>
+                Ir a la Agenda
+                <Icon name="chevron-right" size={14} />
+              </Button>
+            )}
+          </div>
+
           {isEmptyAgenda ? (
-            <EmptyState
-              icon="calendar"
-              compact
-              title="No tienes nada pendiente"
-              description="Crea una tarea o un evento desde una asignatura o la Agenda."
-              action={<Button onClick={() => onNavigate({ name: 'agenda' })}>Ir a la Agenda</Button>}
-            />
+            <div className={styles.emptyCard}>
+              <EmptyState
+                icon="calendar"
+                compact
+                title="No tienes nada pendiente"
+                description="Crea una tarea o un evento desde una asignatura o la Agenda."
+                action={<Button onClick={() => onNavigate({ name: 'agenda' })}>Ir a la Agenda</Button>}
+              />
+            </div>
           ) : (
             <div className={styles.agendaGroups}>
               {BUCKET_ORDER.map((bucket) => {
@@ -157,8 +188,11 @@ export function Home({ onNavigate }: { onNavigate: (view: View) => void }) {
                 if (bucketTasks.length === 0 && bucketEvents.length === 0) return null;
                 return (
                   <div key={bucket} className={styles.agendaGroup}>
-                    <span className={styles.agendaGroupLabel}>{AGENDA_BUCKET_LABEL[bucket]}</span>
-                    <div className={styles.list}>
+                    <div className={styles.groupHead} data-bucket={bucket}>
+                      <span className={styles.groupLabel}>{AGENDA_BUCKET_LABEL[bucket]}</span>
+                      <span className={styles.groupCount}>{bucketTasks.length + bucketEvents.length}</span>
+                    </div>
+                    <div className={styles.stack}>
                       {bucketEvents.map((event) => (
                         <EventListItem
                           key={`event-${event.id}`}
@@ -167,48 +201,64 @@ export function Home({ onNavigate }: { onNavigate: (view: View) => void }) {
                           subjectColor={event.subjectId ? subjectById.get(event.subjectId)?.color : undefined}
                         />
                       ))}
-                      {bucketTasks.map((task) => (
-                        <TaskListItem
-                          key={`task-${task.id}`}
-                          task={task}
-                          subjectLabel={subjectById.get(task.subjectId)?.name}
-                          subjectColor={subjectById.get(task.subjectId)?.color}
-                          onToggleComplete={() => handleCompleteTask(task.id)}
-                        />
-                      ))}
+                      {bucketTasks.map(renderTask)}
                     </div>
                   </div>
                 );
               })}
               {tasksByBucket.noDate.length > 0 && (
                 <div className={styles.agendaGroup}>
-                  <span className={styles.agendaGroupLabel}>Sin fecha</span>
-                  <div className={styles.list}>
-                    {tasksByBucket.noDate.map((task) => (
-                      <TaskListItem
-                        key={task.id}
-                        task={task}
-                        subjectLabel={subjectById.get(task.subjectId)?.name}
-                        subjectColor={subjectById.get(task.subjectId)?.color}
-                        onToggleComplete={() => handleCompleteTask(task.id)}
-                      />
-                    ))}
+                  <div className={styles.groupHead}>
+                    <span className={styles.groupLabel}>Sin fecha</span>
+                    <span className={styles.groupCount}>{tasksByBucket.noDate.length}</span>
                   </div>
+                  <div className={styles.stack}>{tasksByBucket.noDate.map(renderTask)}</div>
                 </div>
               )}
             </div>
           )}
         </section>
 
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Continúa donde lo dejaste</h2>
-          <div className={styles.recentGrid}>
-            <div>
+        <aside className={styles.side}>
+          <section className={styles.card}>
+            <header className={styles.cardHeader}>
+              <span className={styles.cardIcon}>
+                <Icon name="activity" size={15} />
+              </span>
+              <h2 className={styles.cardTitle}>Progreso semanal de estudio</h2>
+            </header>
+            <p className={styles.progressValue}>{formatDuration(summary.weeklyStudySeconds)}</p>
+            <div
+              className={styles.progressTrack}
+              role="progressbar"
+              aria-label="Progreso semanal de estudio"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={weeklyPercent}
+            >
+              <div className={styles.progressFill} style={{ transform: `scaleX(${weeklyPercent / 100})` }} />
+            </div>
+            <p className={styles.progressHint}>
+              {summary.weeklyStudySeconds > 0
+                ? `Objetivo orientativo: ${formatDuration(summary.weeklyGoalSeconds)} a la semana (${weeklyPercent}%) · ${daysActive} ${pluralize(daysActive, 'día activo', 'días activos')}`
+                : `Registra tu primera sesión de estudio con el Pomodoro para ver tu progreso aquí.`}
+            </p>
+          </section>
+
+          <section className={styles.card}>
+            <header className={styles.cardHeader}>
+              <span className={styles.cardIcon}>
+                <Icon name="clock" size={15} />
+              </span>
+              <h2 className={styles.cardTitle}>Continúa donde lo dejaste</h2>
+            </header>
+
+            <div className={styles.recentBlock}>
               <h3 className={styles.recentLabel}>Asignaturas recientes</h3>
               {summary.recentSubjects.length === 0 ? (
                 <EmptyState compact icon="book" title="Aún no has abierto ninguna asignatura" />
               ) : (
-                <ul className={styles.list}>
+                <ul className={styles.linkList}>
                   {summary.recentSubjects.map((subject) => (
                     <li key={subject.id}>
                       <button
@@ -217,6 +267,7 @@ export function Home({ onNavigate }: { onNavigate: (view: View) => void }) {
                       >
                         <span className={styles.dot} style={{ background: subject.color }} />
                         <span className={styles.linkText}>{subject.name}</span>
+                        <Icon name="chevron-right" size={14} className={styles.chevron} />
                       </button>
                     </li>
                   ))}
@@ -224,12 +275,12 @@ export function Home({ onNavigate }: { onNavigate: (view: View) => void }) {
               )}
             </div>
 
-            <div>
+            <div className={styles.recentBlock}>
               <h3 className={styles.recentLabel}>Apuntes recientes</h3>
               {summary.recentDocuments.length === 0 ? (
                 <EmptyState compact icon="file-text" title="Todavía no has abierto ningún apunte" />
               ) : (
-                <ul className={styles.list}>
+                <ul className={styles.linkList}>
                   {summary.recentDocuments.map((doc) => {
                     const subject = subjectById.get(doc.subjectId);
                     return (
@@ -251,23 +302,8 @@ export function Home({ onNavigate }: { onNavigate: (view: View) => void }) {
                 </ul>
               )}
             </div>
-          </div>
-        </section>
-
-        <section className={styles.progressStrip}>
-          <div className={styles.progressStripHead}>
-            <span>Progreso semanal de estudio</span>
-            <span className={styles.progressValue}>{formatDuration(summary.weeklyStudySeconds)}</span>
-          </div>
-          <div className={styles.progressTrack}>
-            <div className={styles.progressFill} style={{ width: `${weeklyPercent}%` }} />
-          </div>
-          <p className={styles.progressHint}>
-            {summary.weeklyStudySeconds > 0
-              ? `Objetivo orientativo: ${formatDuration(summary.weeklyGoalSeconds)} a la semana (${weeklyPercent}%) · ${daysActive} ${pluralize(daysActive, 'día activo', 'días activos')}`
-              : `Registra tu primera sesión de estudio con el Pomodoro para ver tu progreso aquí.`}
-          </p>
-        </section>
+          </section>
+        </aside>
       </div>
     </div>
   );

@@ -64,12 +64,20 @@ export function DocumentSidePanel({ document, currentPage, isPdf, onJumpToPage }
   return (
     <div className={styles.panel}>
       {isPdf && (
-        <div className={styles.tabs}>
-          <button data-active={tab === 'notes'} onClick={() => setTab('notes')}>
+        <div className={styles.tabs} role="tablist">
+          <button role="tab" aria-selected={tab === 'notes'} data-active={tab === 'notes'} onClick={() => setTab('notes')}>
+            <Icon name="edit" size={14} />
             Notas
           </button>
-          <button data-active={tab === 'bookmarks'} onClick={() => setTab('bookmarks')}>
-            Marcadores {bookmarks.length > 0 ? `(${bookmarks.length})` : ''}
+          <button
+            role="tab"
+            aria-selected={tab === 'bookmarks'}
+            data-active={tab === 'bookmarks'}
+            onClick={() => setTab('bookmarks')}
+          >
+            <Icon name="pin" size={14} />
+            Marcadores
+            {bookmarks.length > 0 && <span className={styles.count}>{bookmarks.length}</span>}
           </button>
         </div>
       )}
@@ -85,7 +93,7 @@ export function DocumentSidePanel({ document, currentPage, isPdf, onJumpToPage }
               scheduleSave(e.target.value);
             }}
           />
-          <span className={styles.saveIndicator}>
+          <span className={styles.saveIndicator} data-state={saveState} aria-live="polite">
             {saveState === 'saving' ? 'Guardando…' : saveState === 'saved' ? `Guardado · ${note ? formatDateTime(note.updatedAt) : ''}` : ''}
           </span>
         </div>
@@ -96,11 +104,12 @@ export function DocumentSidePanel({ document, currentPage, isPdf, onJumpToPage }
               <input
                 className="input"
                 placeholder={`Título del marcador (página ${currentPage})`}
+                aria-label="Título del marcador"
                 value={bookmarkLabel}
                 onChange={(e) => setBookmarkLabel(e.target.value)}
               />
-              <Button size="sm" variant="primary" onClick={addBookmark}>
-                + Añadir en pág. {currentPage}
+              <Button size="sm" variant="primary" icon={<Icon name="plus" size={13} />} onClick={addBookmark}>
+                Añadir en pág. {currentPage}
               </Button>
             </div>
           )}
@@ -109,9 +118,10 @@ export function DocumentSidePanel({ document, currentPage, isPdf, onJumpToPage }
           ) : (
             <ul className={styles.bookmarkList}>
               {bookmarks.map((b) => (
-                <li key={b.id}>
-                  <button onClick={() => onJumpToPage(b.page)}>
-                    Pág. {b.page} {b.label ? `· ${b.label}` : ''}
+                <li key={b.id} data-current={b.page === currentPage}>
+                  <button className={styles.jump} onClick={() => onJumpToPage(b.page)}>
+                    <span className={styles.pageBadge}>Pág. {b.page}</span>
+                    {b.label && <span className={styles.bookmarkLabel}>{b.label}</span>}
                   </button>
                   <button className={styles.removeBookmark} onClick={() => removeBookmark(b.id)} aria-label="Eliminar marcador" data-tooltip="Eliminar marcador">
                     <Icon name="x" size={14} />

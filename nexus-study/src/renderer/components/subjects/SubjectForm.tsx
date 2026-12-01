@@ -5,6 +5,7 @@ import { Button } from '../ui/Button';
 import { FormField } from '../ui/FormField';
 import { ColorPicker, IconPicker } from '../ui/ColorIconPicker';
 import { SUBJECT_COLORS } from '../../lib/constants';
+import styles from './SubjectForm.module.css';
 
 interface SubjectFormProps {
   subject?: Subject;
@@ -80,25 +81,27 @@ export function SubjectForm({ subject, onSubmit, onClose }: SubjectFormProps) {
         <IconPicker value={icon} onChange={setIcon} />
       </FormField>
 
-      <FormField label="Profesor (opcional)" htmlFor="subject-professor">
-        <input
-          id="subject-professor"
-          className="input"
-          value={professor}
-          onChange={(e) => setProfessor(e.target.value)}
-          placeholder="Ej. Dra. Ana Ruiz"
-        />
-      </FormField>
+      <div className={styles.pair}>
+        <FormField label="Profesor (opcional)" htmlFor="subject-professor">
+          <input
+            id="subject-professor"
+            className="input"
+            value={professor}
+            onChange={(e) => setProfessor(e.target.value)}
+            placeholder="Ej. Dra. Ana Ruiz"
+          />
+        </FormField>
 
-      <FormField label="Curso o cuatrimestre (opcional)" htmlFor="subject-term">
-        <input
-          id="subject-term"
-          className="input"
-          value={term}
-          onChange={(e) => setTerm(e.target.value)}
-          placeholder="Ej. 2º curso"
-        />
-      </FormField>
+        <FormField label="Curso o cuatrimestre (opcional)" htmlFor="subject-term">
+          <input
+            id="subject-term"
+            className="input"
+            value={term}
+            onChange={(e) => setTerm(e.target.value)}
+            placeholder="Ej. 2º curso"
+          />
+        </FormField>
+      </div>
 
       <FormField label="Descripción (opcional)" htmlFor="subject-description">
         <textarea

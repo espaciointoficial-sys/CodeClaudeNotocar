@@ -3,6 +3,7 @@ import type { StudyTask, TaskInput, TaskPriority } from '@shared/types';
 import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
 import { FormField } from '../ui/FormField';
+import styles from './TaskForm.module.css';
 
 interface TaskFormProps {
   subjectId: string;
@@ -61,16 +62,18 @@ export function TaskForm({ subjectId, task, onSubmit, onClose }: TaskFormProps) 
       <FormField label="Descripción (opcional)">
         <textarea className="textarea" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
       </FormField>
-      <FormField label="Prioridad">
-        <select className="select" value={priority} onChange={(e) => setPriority(e.target.value as TaskPriority)}>
-          <option value="low">Baja</option>
-          <option value="medium">Media</option>
-          <option value="high">Alta</option>
-        </select>
-      </FormField>
-      <FormField label="Fecha límite (opcional)">
-        <input type="date" className="input" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
-      </FormField>
+      <div className={styles.pair}>
+        <FormField label="Prioridad">
+          <select className="select" value={priority} onChange={(e) => setPriority(e.target.value as TaskPriority)}>
+            <option value="low">Baja</option>
+            <option value="medium">Media</option>
+            <option value="high">Alta</option>
+          </select>
+        </FormField>
+        <FormField label="Fecha límite (opcional)">
+          <input type="date" className="input" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+        </FormField>
+      </div>
     </Modal>
   );
 }

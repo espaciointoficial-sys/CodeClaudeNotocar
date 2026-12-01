@@ -18,7 +18,9 @@ export function UpdateReadyBanner() {
   return (
     <div className={styles.banner} role="status">
       <div className={styles.top}>
-        <Icon name="download" size={18} className={styles.icon} />
+        <span className={styles.icon} aria-hidden="true">
+          <Icon name="download" size={16} />
+        </span>
         <div className={styles.body}>
           <p className={styles.title}>Hay una actualización lista para instalar</p>
           <p className={styles.subtitle}>

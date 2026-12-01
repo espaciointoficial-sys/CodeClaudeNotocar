@@ -1,82 +1,184 @@
+/* Tarjeta de asignatura. El color propio de la asignatura llega en --subject-color y tiñe la franja
+   superior y la baldosa del icono; todo lo demás usa los tokens comunes.
+   La franja se dibuja con una sombra interior en vez de con border-top: sigue el radio de la
+   tarjeta sin las esquinas en cuña que deja un borde grueso, y no obliga a usar overflow: hidden,
+   que recortaría el menú desplegable (se posiciona dentro de la tarjeta). */
 .card {
-  background: var(--bg-surface);
-  border-radius: var(--radius-lg);
-  padding: var(--space-4);
+  position: relative;
   display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  border-top: 3px solid var(--subject-color);
-  box-shadow: var(--shadow-sm);
-  transition: box-shadow var(--ease-fast), transform var(--ease-fast);
+  height: 100%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    inset 0 3px 0 var(--subject-color),
+    var(--shadow-xs);
+  transition:
+    box-shadow var(--ease-fast),
+    border-color var(--ease-fast),
+    transform var(--ease-fast);
 }
 
+/* La sombra interior se repite en :hover; si no, la franja de color desaparecería al pasar el ratón. */
 .card:hover {
-  box-shadow: var(--shadow-md);
+  border-color: var(--border-strong);
+  box-shadow:
+    inset 0 3px 0 var(--subject-color),
+    var(--shadow-md);
   transform: translateY(-1px);
 }
 
 .row {
-  background: var(--bg-surface);
-  border-left: 3px solid var(--subject-color);
-  border-radius: var(--radius-md);
-  padding: var(--space-3) var(--space-4);
+  position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  box-shadow: var(--shadow-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow:
+    inset 3px 0 0 var(--subject-color),
+    var(--shadow-xs);
+  transition:
+    box-shadow var(--ease-fast),
+    border-color var(--ease-fast);
 }
 
 .row:hover {
-  box-shadow: var(--shadow-md);
+  border-color: var(--border-strong);
+  box-shadow:
+    inset 3px 0 0 var(--subject-color),
+    var(--shadow-sm);
 }
 
 .mainArea {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  background: none;
-  border: none;
-  text-align: left;
   flex: 1;
   min-width: 0;
-  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  background: none;
+  border: none;
+  color: inherit;
+  text-align: left;
+  padding: var(--space-5) var(--space-5) var(--space-4);
+  border-radius: inherit;
+}
+
+.row .mainArea {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  /* Deja sitio al botón de opciones, que en la vista de tarjetas flota en la esquina. */
+  padding-right: var(--space-6);
+}
+
+.row .head {
+  flex: 1;
+  padding-right: 0;
 }
 
 .iconBadge {
   width: 40px;
   height: 40px;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--subject-color) 16%, transparent);
-  color: var(--subject-color);
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--subject-color) 15%, transparent);
+  color: var(--subject-color);
+  font-size: var(--text-lg);
   font-weight: 700;
-  flex-shrink: 0;
+  line-height: 1;
+}
+
+.row .iconBadge {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-md);
 }
 
 .info {
   min-width: 0;
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
-.info h3 {
-  font-size: 14.5px;
-  margin-bottom: 2px;
+.name {
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .meta {
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   color: var(--text-muted);
-  margin-bottom: var(--space-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
+/* Pie de la tarjeta: margin-top auto lo empuja abajo, así los pies de una misma fila de la rejilla
+   quedan alineados aunque una asignatura tenga más texto que otra. */
 .stats {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--text-secondary);
   flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.row .stats {
+  flex: 0 1 auto;
+  justify-content: flex-end;
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.stat {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.stat svg {
+  color: var(--text-muted);
+}
+
+.menu {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+}
+
+.row .menu {
+  position: static;
+  padding-right: var(--space-2);
+}
+
+.card[data-archived='true'] .iconBadge,
+.row[data-archived='true'] .iconBadge {
+  filter: grayscale(0.7);
+  opacity: 0.75;
 }

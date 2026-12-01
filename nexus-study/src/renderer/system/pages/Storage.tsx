@@ -6,7 +6,7 @@ import { Spinner } from '../../components/ui/Spinner';
 import { useToast } from '../../contexts/ToastContext';
 import { formatFileSize, pluralize } from '../../lib/format';
 import { useSystemMonitor, useSystemReport, useSystemSample } from '../SystemContext';
-import { formatSpeed } from '../format';
+import { MEASURING, NOT_AVAILABLE, formatSpeed } from '../format';
 import { AlertList, InfoList, SectionCard, UsageBar } from '../widgets';
 import styles from '../System.module.css';
 
@@ -22,7 +22,8 @@ const DRIVE_TYPES: Record<string, string> = {
 
 export function Storage() {
   const { snapshot } = useSystemMonitor();
-  const { sample } = useSystemSample();
+  const { sample, measuring } = useSystemSample();
+  const missing = measuring ? MEASURING : NOT_AVAILABLE;
   const report = useSystemReport();
   const { showToast } = useToast();
   const [usage, setUsage] = useState<SystemStorageUsage | null>(null);
@@ -68,12 +69,12 @@ export function Storage() {
       <SectionCard
         icon="activity"
         title="Actividad ahora mismo"
-        aside={sample?.disk.readBytesPerSecond == null ? 'No disponible' : undefined}
+        aside={sample?.disk.readBytesPerSecond == null ? missing : undefined}
       >
         <InfoList
           rows={[
-            ['Lectura', formatSpeed(sample?.disk.readBytesPerSecond)],
-            ['Escritura', formatSpeed(sample?.disk.writeBytesPerSecond)],
+            ['Lectura', formatSpeed(sample?.disk.readBytesPerSecond, missing)],
+            ['Escritura', formatSpeed(sample?.disk.writeBytesPerSecond, missing)],
           ]}
         />
       </SectionCard>

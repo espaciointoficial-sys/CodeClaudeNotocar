@@ -84,46 +84,56 @@ export function Processes() {
 
   return (
     <>
-      <div className={styles.processToolbar}>
-        <input
-          className="input"
-          style={{ maxWidth: 240 }}
-          placeholder="Buscar proceso…"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          aria-label="Buscar proceso"
-        />
-        <div className={styles.filters} role="group" aria-label="Filtrar procesos">
-          {FILTERS.map((item) => (
-            <button key={item.key} data-active={filter === item.key} onClick={() => setFilter(item.key)}>
-              {item.label}
-            </button>
-          ))}
+      {/* La barra de filtros vive dentro de la tarjeta: así no salta de sitio cuando una búsqueda
+          se queda sin resultados y la tabla deja paso al aviso. */}
+      <SectionCard
+        icon="list"
+        title="Procesos activos"
+        aside={
+          visible.total > VISIBLE_LIMIT ? `Mostrando ${VISIBLE_LIMIT} de ${visible.total} procesos` : `${visible.total} procesos`
+        }
+      >
+        <div className={styles.toolbar}>
+          <div className={styles.search}>
+            <Icon name="search" size={15} />
+            <input
+              className={`input ${styles.searchInput}`}
+              placeholder="Buscar proceso…"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              aria-label="Buscar proceso"
+            />
+          </div>
+          <div className={styles.segmented} role="group" aria-label="Filtrar procesos">
+            {FILTERS.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                data-active={filter === item.key}
+                aria-pressed={filter === item.key}
+                onClick={() => setFilter(item.key)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+          <select
+            className={`select ${styles.sortSelect}`}
+            value={sortBy}
+            onChange={(event) => setSortBy(event.target.value as SortKey)}
+            aria-label="Ordenar procesos"
+          >
+            <option value="memory">Más memoria</option>
+            <option value="cpu">Más CPU</option>
+            <option value="disk">Más disco</option>
+            <option value="name">Nombre</option>
+          </select>
         </div>
-        <select
-          className="select"
-          style={{ width: 'auto' }}
-          value={sortBy}
-          onChange={(event) => setSortBy(event.target.value as SortKey)}
-          aria-label="Ordenar procesos"
-        >
-          <option value="memory">Más memoria</option>
-          <option value="cpu">Más CPU</option>
-          <option value="disk">Más disco</option>
-          <option value="name">Nombre</option>
-        </select>
-        <span className={styles.caption}>
-          {visible.total > VISIBLE_LIMIT
-            ? `Mostrando ${VISIBLE_LIMIT} de ${visible.total} procesos`
-            : `${visible.total} procesos`}
-        </span>
-      </div>
 
-      {visible.rows.length === 0 ? (
-        <EmptyState icon="search" title="Sin resultados" description="Ningún proceso coincide con ese filtro." />
-      ) : (
-        <SectionCard icon="list" title="Procesos activos">
-          <table className={styles.processTable}>
+        {visible.rows.length === 0 ? (
+          <EmptyState compact icon="search" title="Sin resultados" description="Ningún proceso coincide con ese filtro." />
+        ) : (
+          <table className={styles.table}>
             <thead>
               <tr>
                 <th>Proceso</th>
@@ -149,17 +159,17 @@ export function Processes() {
               ))}
             </tbody>
           </table>
-        </SectionCard>
-      )}
+        )}
+      </SectionCard>
 
       <SectionCard icon="alert-triangle" title="Esta pantalla solo consulta">
-        <p className={styles.caption} style={{ marginTop: 0 }}>
+        <p className={styles.cardText}>
           Nexus Study no cierra procesos: hacerlo a ciegas puede tirar abajo algo que el sistema necesita. Si quieres
           terminar alguno, ábrelo en la herramienta de Windows, que avisa de las consecuencias y protege los procesos
           críticos.
         </p>
         {canOpenTaskManager ? (
-          <div style={{ marginTop: 'var(--space-3)' }}>
+          <div className={styles.buttonRow}>
             <Button onClick={openTaskManager} icon={<Icon name="external-link" size={15} />}>
               Abrir el Administrador de tareas
             </Button>

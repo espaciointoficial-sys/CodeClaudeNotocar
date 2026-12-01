@@ -11,7 +11,8 @@ import { Statistics } from '../pages/Statistics';
 import { Weather } from '../pages/Weather';
 import { Dashboard } from '../pages/Dashboard';
 import { Settings } from '../pages/Settings';
-import styles from '../App.module.css';
+import { WorkspaceShell } from '../components/layout/WorkspaceShell';
+import type { SpaceId } from './spaces';
 
 function isTypingTarget(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null;
@@ -64,27 +65,33 @@ function GlobalHotkeys({ onNavigate, active }: { onNavigate: (view: View) => voi
  * que cambiar de espacio no pierda nada: un formulario a medio escribir, una importación en marcha
  * o la posición de la lista siguen exactamente donde estaban al volver.
  */
-export function StudyWorkspace({ active, onExitSpace }: { active: boolean; onExitSpace: () => void }) {
+export function StudyWorkspace({
+  active,
+  onSwitchSpace,
+}: {
+  active: boolean;
+  onSwitchSpace: (target: SpaceId | 'selector') => void;
+}) {
   const [view, setView] = useState<View>({ name: 'home' });
   const navigate = useCallback((next: View) => setView(next), []);
 
   return (
-    <div className={`${styles.shell} ${active ? '' : styles.hidden}`}>
+    <WorkspaceShell
+      active={active}
+      sidebar={<Sidebar activeView={view.name} onNavigate={navigate} onSwitchSpace={onSwitchSpace} />}
+    >
       <GlobalHotkeys onNavigate={navigate} active={active} />
-      <Sidebar activeView={view.name} onNavigate={navigate} onExitSpace={onExitSpace} />
-      <main className={styles.content}>
-        {view.name === 'home' && <Home onNavigate={navigate} />}
-        {view.name === 'subjects' && <Subjects onNavigate={navigate} openCreateToken={view.openCreateToken} />}
-        {view.name === 'subjectDetail' && (
-          <SubjectDetail key={view.subjectId} subjectId={view.subjectId} initialTab={view.tab} onNavigate={navigate} />
-        )}
-        {view.name === 'library' && <Library focusSearch={view.searchFocus} />}
-        {view.name === 'agenda' && <Agenda />}
-        {view.name === 'stats' && <Statistics />}
-        {view.name === 'weather' && <Weather />}
-        {view.name === 'dashboard' && <Dashboard />}
-        {view.name === 'settings' && <Settings />}
-      </main>
-    </div>
+      {view.name === 'home' && <Home onNavigate={navigate} />}
+      {view.name === 'subjects' && <Subjects onNavigate={navigate} openCreateToken={view.openCreateToken} />}
+      {view.name === 'subjectDetail' && (
+        <SubjectDetail key={view.subjectId} subjectId={view.subjectId} initialTab={view.tab} onNavigate={navigate} />
+      )}
+      {view.name === 'library' && <Library focusSearch={view.searchFocus} />}
+      {view.name === 'agenda' && <Agenda />}
+      {view.name === 'stats' && <Statistics />}
+      {view.name === 'weather' && <Weather />}
+      {view.name === 'dashboard' && <Dashboard />}
+      {view.name === 'settings' && <Settings />}
+    </WorkspaceShell>
   );
 }

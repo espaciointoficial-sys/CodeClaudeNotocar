@@ -1,45 +1,59 @@
+/* Cabecera de la asignatura. El color propio de la asignatura (--subject-color, elegido por el
+   usuario) tiñe el fondo y la insignia; el acento del espacio queda para lo interactivo, como las
+   pestañas, para que los dos colores no compitan. */
 .header {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--subject-color) 7%, transparent), transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--subject-color) 9%, transparent), transparent);
 }
 
 .headerInner {
   max-width: var(--content-max-width);
   margin: 0 auto;
-  padding: var(--space-4) var(--space-6) 0;
+  padding: var(--space-5) var(--space-6) var(--space-4);
 }
 
 .back {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: var(--space-1);
   background: none;
   border: none;
+  border-radius: var(--radius-sm);
   color: var(--text-secondary);
-  font-size: 12.5px;
-  padding: 0;
-  margin-bottom: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1);
+  /* El margen negativo alinea el icono con el borde del contenido pese al relleno del botón. */
+  margin: 0 0 var(--space-4) calc(-1 * var(--space-1));
+  transition:
+    color var(--ease-fast),
+    background-color var(--ease-fast);
 }
+
 .back:hover {
-  color: var(--accent);
+  color: var(--text-primary);
+  background: var(--bg-hover);
 }
 
 .headRow {
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin-bottom: var(--space-3);
+  align-items: flex-start;
+  gap: var(--space-4);
 }
 
 .iconBadge {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--subject-color) 18%, transparent);
-  color: var(--subject-color);
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--subject-color) 16%, var(--bg-surface));
+  border: 1px solid color-mix(in srgb, var(--subject-color) 28%, transparent);
+  /* El color lo elige el usuario: mezclarlo con el color del texto lo mantiene legible en ambos temas. */
+  color: color-mix(in srgb, var(--subject-color) 75%, var(--text-primary));
+  box-shadow: var(--shadow-xs);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
   font-weight: 700;
   flex-shrink: 0;
 }
@@ -47,61 +61,122 @@
 .titleBlock {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-top: 2px;
 }
 
 .titleBlock h1 {
-  font-size: 20px;
+  font-size: var(--text-2xl);
+  overflow-wrap: anywhere;
 }
 
-.titleBlock p {
+.subtitle {
   color: var(--text-secondary);
-  font-size: 13px;
-  margin-top: 2px;
-}
-
-.headActions {
-  display: flex;
-  gap: var(--space-2);
-  flex-shrink: 0;
+  font-size: var(--text-sm);
 }
 
 .stats {
   display: flex;
-  gap: var(--space-4);
-  font-size: 12.5px;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
   color: var(--text-secondary);
-  margin-bottom: var(--space-4);
+  font-variant-numeric: tabular-nums;
 }
 
+.stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stat svg {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.headActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+/* Los atajos se alinean con el título, no con la insignia: 56 px de insignia más el hueco. */
 .quickActions {
   display: flex;
-  gap: var(--space-2);
-  margin-bottom: var(--space-4);
   flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding-left: calc(56px + var(--space-4));
+}
+
+/* La barra de pestañas se queda arriba al desplazar el contenido, así que cambiar de pestaña no
+   obliga a volver al principio en listas largas. Lleva el fondo del área de contenido para tapar
+   lo que pasa por debajo, y la línea inferior es una sombra interior para que el subrayado de la
+   pestaña activa se pinte encima de ella en vez de sumarse. */
+.tabBar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg-subtle);
+  box-shadow: inset 0 -1px 0 var(--border);
 }
 
 .tabs {
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: 0 var(--space-6);
   display: flex;
-  gap: var(--space-4);
-  border-bottom: 1px solid var(--border);
+  gap: var(--space-1);
 }
 
-.tabs button {
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   background: none;
   border: none;
-  padding: var(--space-3) var(--space-2);
-  font-size: 13.5px;
+  border-bottom: 2px solid transparent;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  padding: var(--space-3) var(--space-3) calc(var(--space-3) - 2px);
+  font-size: var(--text-base);
+  /* Mismo peso activa o no: si cambiara, las etiquetas se desplazarían al cambiar de pestaña. */
   font-weight: 500;
   color: var(--text-secondary);
-  border-bottom: 2px solid transparent;
+  transition:
+    color var(--ease-fast),
+    border-color var(--ease-fast);
 }
 
-.tabs button[data-active='true'] {
+.tab svg {
+  color: var(--text-muted);
+  transition: color var(--ease-fast);
+}
+
+.tab:hover {
+  color: var(--text-primary);
+  border-bottom-color: var(--border-strong);
+}
+
+.tab[data-active='true'] {
   color: var(--accent);
   border-bottom-color: var(--accent);
-  font-weight: 600;
 }
 
-.tabs button:hover {
-  color: var(--text-primary);
+.tab[data-active='true'] svg {
+  color: var(--accent);
+}
+
+.tab:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+
+.tabPanel {
+  padding-top: var(--space-5);
 }

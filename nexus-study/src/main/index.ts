@@ -1,7 +1,7 @@
 import { app, BrowserWindow, Menu } from 'electron';
 import { registerDocumentProtocolScheme, registerDocumentProtocolHandler } from './protocol.ts';
 import { openDatabase } from './db/connection.ts';
-import { registerIpcHandlers } from './ipc/handlers.ts';
+import { registerIpcHandlers, unloadUsedModels } from './ipc/handlers.ts';
 import { DocumentsRepository } from './repositories/documents.repo.ts';
 import { getDocumentsDir } from './files/storage.ts';
 import { createMainWindow } from './window.ts';
@@ -54,5 +54,18 @@ if (!gotSingleInstanceLock) {
 
   app.on('window-all-closed', () => {
     if (process.platform !== 'darwin') app.quit();
+  });
+
+  // Al cerrar, los modelos que Nexus cargó al conversar salen de la memoria, salvo los que se
+  // pidió mantener siempre. Se espera como mucho 3 s: cerrar nunca debe quedarse colgado.
+  let releasedModels = false;
+  app.on('before-quit', (event) => {
+    if (releasedModels) return;
+    releasedModels = true;
+    event.preventDefault();
+    void Promise.race([
+      unloadUsedModels({ keepForever: true }).catch(() => []),
+      new Promise((resolve) => setTimeout(resolve, 3000)),
+    ]).finally(() => app.quit());
   });
 }

@@ -1,0 +1,6 @@
+/* Dos campos cortos en la misma fila: el formulario se lee por pares y el modal crece menos. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}

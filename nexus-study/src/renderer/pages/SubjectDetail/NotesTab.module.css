@@ -1,14 +1,24 @@
 .layout {
   display: grid;
-  grid-template-columns: 260px 1fr;
+  grid-template-columns: 280px minmax(0, 1fr);
   gap: var(--space-4);
-  min-height: 420px;
+  min-height: 460px;
+}
+
+.sidebar,
+.editor {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
 }
 
 .sidebar {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  padding: var(--space-3);
+  min-width: 0;
 }
 
 .sidebarHeader {
@@ -22,84 +32,152 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
   overflow-y: auto;
+}
+
+.noteList li + li {
+  border-top: 1px solid var(--border);
 }
 
 .noteItem {
   width: 100%;
-  text-align: left;
-  background: transparent;
-  border: none;
-  border-radius: var(--radius-sm);
-  padding: var(--space-2) var(--space-3);
   display: flex;
   flex-direction: column;
   gap: 2px;
+  margin: 2px 0;
+  padding: var(--space-2) var(--space-3);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  text-align: left;
+  color: var(--text-primary);
+  transition:
+    background-color var(--ease-fast),
+    box-shadow var(--ease-fast);
 }
 
 .noteItem strong {
-  font-size: 13px;
+  font-size: var(--text-sm);
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.noteItem span {
-  font-size: 11px;
+.excerpt {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.date {
+  font-size: var(--text-2xs);
   color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .noteItem:hover {
   background: var(--bg-hover);
 }
 
+/* La barra interior a la izquierda marca la nota abierta sin depender solo del color de fondo. */
 .noteItem[data-active='true'] {
   background: var(--accent-soft);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.noteItem:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .editor {
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: var(--space-4);
   display: flex;
   flex-direction: column;
-  min-height: 420px;
+  padding: var(--space-5);
+  min-width: 0;
+  transition:
+    border-color var(--ease-fast),
+    box-shadow var(--ease-fast);
+}
+
+/* Título y texto no tienen borde propio, así que el foco se señala en la tarjeta entera. */
+.editor:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  box-shadow: var(--focus-ring);
 }
 
 .editorHeader {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border);
 }
 
 .titleInput {
   flex: 1;
+  min-width: 0;
   border: none;
   background: none;
-  font-size: 16px;
-  font-weight: 700;
-  padding: 4px 0;
+  padding: var(--space-1) 0;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.titleInput:focus-visible,
+.textarea:focus-visible {
+  outline: none;
+}
+
+.titleInput::placeholder,
+.textarea::placeholder {
+  color: var(--text-muted);
 }
 
 .editorActions {
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  flex-shrink: 0;
 }
 
 .saveIndicator {
-  font-size: 11.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
   color: var(--text-muted);
+}
+
+.saveIndicator::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--warning);
+}
+
+.saveIndicator[data-state='saved']::before {
+  background: var(--success);
+}
+
+.saveIndicator[data-state='idle']::before {
+  display: none;
 }
 
 .textarea {
   flex: 1;
   border: none;
   resize: none;
-  font-size: 14px;
-  line-height: 1.7;
+  padding: 0;
   background: none;
+  color: var(--text-primary);
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed);
 }

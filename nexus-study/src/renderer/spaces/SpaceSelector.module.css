@@ -2,14 +2,16 @@
   height: 100vh;
   width: 100vw;
   overflow-y: auto;
-  background: var(--bg-app);
+  background:
+    radial-gradient(1200px 520px at 50% -10%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%),
+    var(--bg-app);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: var(--space-7) var(--space-5);
-  gap: var(--space-7);
-  animation: appear 220ms cubic-bezier(0.2, 0, 0.2, 1);
+  padding: var(--space-7) var(--space-6);
+  gap: var(--space-6);
+  animation: appear var(--ease-out);
 }
 
 @keyframes appear {
@@ -19,48 +21,63 @@
   }
 }
 
+/* ---- Cabecera ---- */
+
 .intro {
   text-align: center;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  max-width: 520px;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 560px;
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  letter-spacing: 0.01em;
+}
+
+.brandMark {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  color: var(--accent);
-  font-weight: 700;
-  font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--text-on-accent);
 }
 
 .title {
-  font-size: 30px;
-  letter-spacing: -0.02em;
+  font-size: var(--text-display);
+  letter-spacing: -0.025em;
 }
 
 .subtitle {
   color: var(--text-secondary);
-  font-size: 14.5px;
-  line-height: 1.6;
+  font-size: var(--text-md);
+  line-height: var(--leading-relaxed);
 }
+
+/* ---- Tarjetas ---- */
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-5);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
   width: 100%;
-  max-width: 900px;
+  max-width: 1120px;
 }
 
-@media (max-width: 800px) {
+@media (max-width: 1080px) {
   .cards {
-    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
   }
 }
 
@@ -74,7 +91,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-sm);
-  padding: var(--space-6);
+  padding: var(--space-5);
   color: var(--text-primary);
   transition:
     transform var(--ease-base),
@@ -82,67 +99,63 @@
     border-color var(--ease-base);
 }
 
+/* Desplazamiento y sombra: el navegador los compone en la GPU, la animación no repinta nada. */
 .card:hover,
 .card:focus-visible {
-  /* El desplazamiento y la sombra se componen en la GPU: la animación no obliga a repintar nada. */
   transform: translateY(-3px);
   box-shadow: var(--shadow-md);
-  border-color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
 }
 
-/* El panel Sistema usa el mismo acento que su espacio, para que la transición no sorprenda. */
-.system {
-  --accent: #0d8d9c;
-  --accent-soft: #e0f2f4;
+.card:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-md), var(--focus-ring);
 }
 
-@media (prefers-color-scheme: dark) {
-  :global(:root:not([data-theme='light'])) .system {
-    --accent: #4fd0e0;
-    --accent-soft: #10303a;
-  }
-}
-
-:global(:root[data-theme='dark']) .system {
-  --accent: #4fd0e0;
-  --accent-soft: #10303a;
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
 }
 
 .cardIcon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 46px;
-  height: 46px;
-  border-radius: var(--radius-md);
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-lg);
   background: var(--accent-soft);
   color: var(--accent);
 }
 
-.cardTitle {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
 .shortcut {
-  font-size: 11px;
+  font-family: var(--font-sans);
+  font-size: var(--text-2xs);
   font-weight: 600;
   color: var(--text-muted);
-  background: var(--bg-subtle);
-  border: 1px solid var(--border);
-  border-radius: 6px;
+  background: var(--bg-sunken);
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-xs);
   padding: 1px 7px;
   font-variant-numeric: tabular-nums;
 }
 
+.cardTitle {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-top: var(--space-1);
+}
+
 .cardText {
   color: var(--text-secondary);
-  font-size: 13.5px;
-  line-height: 1.6;
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed);
+  min-height: calc(var(--text-base) * var(--leading-relaxed) * 2);
 }
 
 .summary {
@@ -150,40 +163,53 @@
   flex-direction: column;
   gap: var(--space-2);
   width: 100%;
-  margin-top: auto;
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--border);
-  font-size: 12.5px;
+  margin: var(--space-1) 0 0;
+  padding: var(--space-3);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
 }
 
 .summaryRow {
   display: flex;
   justify-content: space-between;
   gap: var(--space-3);
+  min-width: 0;
 }
 
 .summaryRow dt {
   color: var(--text-muted);
+  flex-shrink: 0;
 }
 
 .summaryRow dd {
   margin: 0;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .loading {
   color: var(--text-muted);
-  font-weight: 400;
+  font-weight: 400 !important;
 }
 
 .open {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1);
   color: var(--accent);
-  font-size: 13px;
+  font-size: var(--text-base);
   font-weight: 600;
+  margin-top: auto;
+}
+
+.open svg {
+  transition: transform var(--ease-base);
 }
 
 .card:hover .open svg,
@@ -191,14 +217,116 @@
   transform: translateX(3px);
 }
 
-.open svg {
-  transition: transform var(--ease-base);
-}
+/* ---- Pie ---- */
 
 .footNote {
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--text-muted);
   text-align: center;
   max-width: 640px;
-  line-height: 1.6;
+  line-height: var(--leading-relaxed);
+}
+
+.footNote kbd {
+  font-family: var(--font-sans);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-xs);
+  padding: 0 5px;
+}
+
+/* ---- Luz viva ----
+   Las tres luces son los colores de los tres espacios mezclándose. Se mueven muy despacio y solo
+   con transform sobre una capa ya pintada, así que el navegador no repinta nada; desaparece al
+   entrar en un espacio, y con «reducir movimiento» se queda quieta. */
+.screen {
+  position: relative;
+  isolation: isolate;
+  background: var(--bg-app);
+}
+
+.screen::before {
+  content: '';
+  position: fixed;
+  inset: -25%;
+  z-index: -1;
+  background:
+    radial-gradient(38% 46% at 22% 30%, color-mix(in srgb, #5651d8 42%, transparent), transparent 70%),
+    radial-gradient(34% 42% at 80% 26%, color-mix(in srgb, #0a9db0 36%, transparent), transparent 70%),
+    radial-gradient(42% 46% at 55% 86%, color-mix(in srgb, #e0702f 30%, transparent), transparent 70%);
+  filter: blur(48px);
+  opacity: 0.75;
+  /* Se asienta una vez al abrir y luego queda quieta: en bucle obligaba a recalcular el cristal de
+     las tarjetas en cada fotograma (~medio núcleo con la app en reposo). */
+  animation: drift 1.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes drift {
+  from {
+    opacity: 0;
+    transform: translate3d(-4%, 3%, 0) rotate(-6deg) scale(1.1);
+  }
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+}
+
+.greeting {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.title {
+  background: linear-gradient(100deg, #7c78f0, #2bb5c6 50%, #f08a4b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.card {
+  background: color-mix(in srgb, var(--bg-surface) 72%, transparent);
+  backdrop-filter: blur(22px) saturate(160%);
+  border-color: var(--glass-edge);
+  box-shadow: var(--glass-highlight), var(--shadow-md);
+  animation: cardIn 640ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.card:nth-child(2) {
+  animation-delay: 90ms;
+}
+
+.card:nth-child(3) {
+  animation-delay: 180ms;
+}
+
+/* Cada tarjeta brilla con el color de su espacio (data-space redefine --accent en ella). */
+.card:hover,
+.card:focus-visible {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  box-shadow:
+    var(--glass-highlight),
+    0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent),
+    0 32px 70px -28px color-mix(in srgb, var(--accent) 80%, transparent);
+}
+
+.cardIcon {
+  background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+  color: var(--text-on-accent);
+  box-shadow: 0 12px 26px -12px color-mix(in srgb, var(--accent) 85%, transparent);
+}
+
+.summary {
+  background: color-mix(in srgb, var(--bg-subtle) 60%, transparent);
+  border-color: var(--glass-edge);
 }

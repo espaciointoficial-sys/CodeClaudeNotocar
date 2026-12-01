@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { AppSettings, ThemePreference, WidgetPreferences } from '@shared/types';
 import { PageHeader } from '../components/layout/PageHeader';
-import { FormField } from '../components/ui/FormField';
+import { Icon, type IconName } from '../components/ui/Icon';
 import { UpdatesSection } from '../components/settings/UpdatesSection';
 import { useTheme } from '../contexts/ThemeContext';
 import { usePomodoro } from '../contexts/PomodoroContext';
@@ -14,6 +14,36 @@ const WIDGET_LABELS: { key: keyof WidgetPreferences; label: string }[] = [
   { key: 'discord', label: 'Discord' },
   { key: 'pinterest', label: 'Pinterest' },
 ];
+
+type PomodoroKey = 'pomodoroFocusMinutes' | 'pomodoroShortBreakMinutes' | 'pomodoroLongBreakMinutes' | 'pomodoroCycles';
+
+const POMODORO_FIELDS: { key: PomodoroKey; label: string }[] = [
+  { key: 'pomodoroFocusMinutes', label: 'Concentración (min)' },
+  { key: 'pomodoroShortBreakMinutes', label: 'Descanso corto (min)' },
+  { key: 'pomodoroLongBreakMinutes', label: 'Descanso largo (min)' },
+  { key: 'pomodoroCycles', label: 'Ciclos antes del descanso largo' },
+];
+
+const SHORTCUTS: { keys: string[]; label: string }[] = [
+  { keys: ['Ctrl', 'Shift', 'N'], label: 'Nueva asignatura' },
+  { keys: ['Ctrl', 'K'], label: 'Buscar en la biblioteca' },
+  { keys: ['Espacio'], label: 'Iniciar o pausar el Pomodoro' },
+  { keys: ['Esc'], label: 'Salir del modo estudio' },
+];
+
+function SettingsCard({ icon, title, children }: { icon: IconName; title: string; children: ReactNode }) {
+  return (
+    <section className={styles.card}>
+      <header className={styles.cardHeader}>
+        <span className={styles.cardIcon}>
+          <Icon name={icon} size={15} />
+        </span>
+        <h2 className={styles.cardTitle}>{title}</h2>
+      </header>
+      <div className={styles.rows}>{children}</div>
+    </section>
+  );
+}
 
 export function Settings() {
   const [settings, setSettings] = useState<AppSettings | null>(null);
@@ -35,115 +65,97 @@ export function Settings() {
 
   if (!settings) return null;
 
+  // Cada ajuste es una fila con la etiqueta a la izquierda y el control a la derecha, separadas por
+  // una línea fina: la pantalla se lee de arriba abajo como una lista y los controles quedan alineados.
   return (
     <div>
       <PageHeader title="Ajustes" description="Personaliza la apariencia, el Pomodoro y los widgets del dashboard." />
       <div className="page-body">
-        <section className={styles.section}>
-          <h2>Apariencia</h2>
-          <FormField label="Tema">
-            <select
-              className="select"
-              value={theme}
-              onChange={(e) => setTheme(e.target.value as ThemePreference)}
-              style={{ maxWidth: 220 }}
-            >
-              <option value="system">Sistema</option>
-              <option value="light">Claro</option>
-              <option value="dark">Oscuro</option>
-            </select>
-          </FormField>
-        </section>
+        <div className={styles.stack}>
+          <SettingsCard icon="sun" title="Apariencia">
+            <div className={styles.row}>
+              <label htmlFor="settings-theme" className={styles.rowLabel}>
+                Tema
+              </label>
+              <select
+                id="settings-theme"
+                className={`select ${styles.select}`}
+                value={theme}
+                onChange={(e) => setTheme(e.target.value as ThemePreference)}
+              >
+                <option value="system">Sistema</option>
+                <option value="light">Claro</option>
+                <option value="dark">Oscuro</option>
+              </select>
+            </div>
+          </SettingsCard>
 
-        <section className={styles.section}>
-          <h2>Pomodoro</h2>
-          <div className={styles.row}>
-            <FormField label="Concentración (min)">
-              <input
-                type="number"
-                min={1}
-                className="input"
-                value={settings.pomodoroFocusMinutes}
-                onChange={(e) => persist({ pomodoroFocusMinutes: Number(e.target.value) || 1 })}
-              />
-            </FormField>
-            <FormField label="Descanso corto (min)">
-              <input
-                type="number"
-                min={1}
-                className="input"
-                value={settings.pomodoroShortBreakMinutes}
-                onChange={(e) => persist({ pomodoroShortBreakMinutes: Number(e.target.value) || 1 })}
-              />
-            </FormField>
-            <FormField label="Descanso largo (min)">
-              <input
-                type="number"
-                min={1}
-                className="input"
-                value={settings.pomodoroLongBreakMinutes}
-                onChange={(e) => persist({ pomodoroLongBreakMinutes: Number(e.target.value) || 1 })}
-              />
-            </FormField>
-            <FormField label="Ciclos antes del descanso largo">
-              <input
-                type="number"
-                min={1}
-                className="input"
-                value={settings.pomodoroCycles}
-                onChange={(e) => persist({ pomodoroCycles: Number(e.target.value) || 1 })}
-              />
-            </FormField>
-          </div>
-          <FormField label="Notificaciones de escritorio">
-            <label className={styles.checkboxRow}>
+          <SettingsCard icon="clock" title="Pomodoro">
+            {POMODORO_FIELDS.map(({ key, label }) => (
+              <div key={key} className={styles.row}>
+                <label htmlFor={`settings-${key}`} className={styles.rowLabel}>
+                  {label}
+                </label>
+                <input
+                  id={`settings-${key}`}
+                  type="number"
+                  min={1}
+                  className={`input ${styles.number}`}
+                  value={settings[key]}
+                  onChange={(e) => persist({ [key]: Number(e.target.value) || 1 })}
+                />
+              </div>
+            ))}
+            <label className={styles.row}>
+              <span className={styles.rowText}>
+                <span className={styles.rowLabel}>Notificaciones de escritorio</span>
+                <span className={styles.rowHint}>Avisar cuando termine una fase del Pomodoro</span>
+              </span>
               <input
                 type="checkbox"
+                className={styles.switch}
                 checked={settings.notificationsEnabled}
                 onChange={(e) => persist({ notificationsEnabled: e.target.checked })}
               />
-              Avisar cuando termine una fase del Pomodoro
             </label>
-          </FormField>
-        </section>
+          </SettingsCard>
 
-        <section className={styles.section}>
-          <h2>Widgets del Dashboard</h2>
-          {WIDGET_LABELS.map(({ key, label }) => (
-            <label key={key} className={styles.checkboxRow}>
-              <input
-                type="checkbox"
-                checked={settings.widgets[key]}
-                onChange={(e) =>
-                  persist({ widgets: { ...settings.widgets, [key]: e.target.checked } }).then(() =>
-                    showToast('Preferencias de widgets actualizadas.', 'success'),
-                  )
-                }
-              />
-              {label}
-            </label>
-          ))}
-        </section>
+          <SettingsCard icon="layout" title="Widgets del Dashboard">
+            {WIDGET_LABELS.map(({ key, label }) => (
+              <label key={key} className={styles.row}>
+                <span className={styles.rowLabel}>{label}</span>
+                <input
+                  type="checkbox"
+                  className={styles.switch}
+                  checked={settings.widgets[key]}
+                  onChange={(e) =>
+                    persist({ widgets: { ...settings.widgets, [key]: e.target.checked } }).then(() =>
+                      showToast('Preferencias de widgets actualizadas.', 'success'),
+                    )
+                  }
+                />
+              </label>
+            ))}
+          </SettingsCard>
 
-        <section className={styles.section}>
-          <h2>Atajos de teclado</h2>
-          <ul className={styles.shortcutList}>
-            <li>
-              <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>N</kbd> — Nueva asignatura
-            </li>
-            <li>
-              <kbd>Ctrl</kbd> + <kbd>K</kbd> — Buscar en la biblioteca
-            </li>
-            <li>
-              <kbd>Espacio</kbd> — Iniciar o pausar el Pomodoro
-            </li>
-            <li>
-              <kbd>Esc</kbd> — Salir del modo estudio
-            </li>
-          </ul>
-        </section>
+          <SettingsCard icon="zap" title="Atajos de teclado">
+            {SHORTCUTS.map(({ keys, label }) => (
+              <div key={label} className={styles.row}>
+                <span className={styles.rowLabel}>{label}</span>
+                <span className={styles.keys}>
+                  {keys.map((key, i) => (
+                    <span key={key} className={styles.keyGroup}>
+                      {i > 0 && <span className={styles.plus}>+</span>}
+                      <kbd>{key}</kbd>
+                    </span>
+                  ))}
+                </span>
+              </div>
+            ))}
+          </SettingsCard>
 
-        <UpdatesSection />
+          <UpdatesSection />
+        </div>
       </div>
     </div>
   );

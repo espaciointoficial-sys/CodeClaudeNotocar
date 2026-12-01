@@ -1,10 +1,21 @@
 import { useEffect, useState } from 'react';
 import type { DocumentItem, StudySession, StudyTask } from '@shared/types';
 import { EmptyState } from '../../components/ui/EmptyState';
-import { formatDateTime, formatDuration } from '../../lib/format';
+import { Icon } from '../../components/ui/Icon';
+import { formatDateTime, formatDuration, pluralize } from '../../lib/format';
 import styles from './ProgressTab.module.css';
 
 const SESSION_TYPE_LABEL = { pomodoro: 'Pomodoro', free_reading: 'Lectura libre', review: 'Repaso', other: 'Otro' } as const;
+
+/** Barra de proporción. Es decorativa: la cifra exacta ya está escrita encima. */
+function Meter({ value, total }: { value: number; total: number }) {
+  const percent = total > 0 ? Math.round((value / total) * 100) : 0;
+  return (
+    <div className={styles.meter} aria-hidden="true">
+      <span style={{ width: `${percent}%` }} />
+    </div>
+  );
+}
 
 export function ProgressTab({ subjectId }: { subjectId: string }) {
   const [sessions, setSessions] = useState<StudySession[] | null>(null);
@@ -37,20 +48,40 @@ export function ProgressTab({ subjectId }: { subjectId: string }) {
     <div>
       <div className={styles.tiles}>
         <div className={styles.tile}>
+          <div className={styles.tileHeader}>
+            <span className={styles.tileIcon}>
+              <Icon name="clock" size={15} />
+            </span>
+            <span className={styles.label}>Tiempo de estudio</span>
+          </div>
           <span className={styles.value}>{formatDuration(totalSeconds)}</span>
-          <span className={styles.label}>Tiempo de estudio</span>
+          <span className={styles.caption}>
+            {sessions.length} {pluralize(sessions.length, 'sesión registrada', 'sesiones registradas')}
+          </span>
         </div>
         <div className={styles.tile}>
+          <div className={styles.tileHeader}>
+            <span className={styles.tileIcon}>
+              <Icon name="file-text" size={15} />
+            </span>
+            <span className={styles.label}>Apuntes consultados</span>
+          </div>
           <span className={styles.value}>
             {consultedDocs}/{documents.length}
           </span>
-          <span className={styles.label}>Apuntes consultados</span>
+          <Meter value={consultedDocs} total={documents.length} />
         </div>
         <div className={styles.tile}>
+          <div className={styles.tileHeader}>
+            <span className={styles.tileIcon}>
+              <Icon name="check-circle" size={15} />
+            </span>
+            <span className={styles.label}>Tareas completadas</span>
+          </div>
           <span className={styles.value}>
             {completedTasks}/{tasks.length}
           </span>
-          <span className={styles.label}>Tareas completadas</span>
+          <Meter value={completedTasks} total={tasks.length} />
         </div>
       </div>
 
@@ -61,8 +92,8 @@ export function ProgressTab({ subjectId }: { subjectId: string }) {
         <div className={styles.list}>
           {sessions.slice(0, 12).map((session) => (
             <div key={session.id} className={styles.sessionRow}>
-              <span>{SESSION_TYPE_LABEL[session.type]}</span>
-              <span>{formatDuration(session.durationSeconds)}</span>
+              <span className={styles.type}>{SESSION_TYPE_LABEL[session.type]}</span>
+              <span className={styles.duration}>{formatDuration(session.durationSeconds)}</span>
               <span className={styles.date}>{formatDateTime(session.startedAt)}</span>
             </div>
           ))}

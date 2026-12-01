@@ -4,7 +4,7 @@ import { Spinner } from '../../components/ui/Spinner';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { formatFileSize } from '../../lib/format';
 import { useSystemMonitor, useSystemSample } from '../SystemContext';
-import { NOT_AVAILABLE, formatPercent, formatRemaining, formatSpeed, formatUptime } from '../format';
+import { MEASURING, NOT_AVAILABLE, formatPercent, formatRemaining, formatSpeed, formatUptime } from '../format';
 import { AlertList, InfoList, MetricCard, SectionCard, Sparkline, UsageBar } from '../widgets';
 import styles from '../System.module.css';
 
@@ -21,7 +21,7 @@ function TopProcesses({ items, render }: { items: SystemProcess[]; render: (item
     <dl className={styles.miniList}>
       {items.map((item) => (
         <div key={item.pid}>
-          <dt className={styles.processName}>{item.name}</dt>
+          <dt>{item.name}</dt>
           <dd>{render(item)}</dd>
         </div>
       ))}
@@ -31,7 +31,8 @@ function TopProcesses({ items, render }: { items: SystemProcess[]; render: (item
 
 export function Overview() {
   const { snapshot, history, battery, online, failed } = useSystemMonitor();
-  const { sample, sampleHistory } = useSystemSample();
+  const { sample, sampleHistory, measuring } = useSystemSample();
+  const missing = measuring ? MEASURING : NOT_AVAILABLE;
 
   const cpuSustainedHigh = useMemo(() => {
     if (history.cpu.length < CPU_ALERT_SAMPLES) return false;
@@ -96,87 +97,95 @@ export function Overview() {
     <>
       <AlertList alerts={alerts} />
 
-      <div className={styles.grid}>
-        <MetricCard
-          icon="cpu"
-          title="Procesador"
-          value={formatPercent(snapshot.cpu.usagePercent)}
-          percent={snapshot.cpu.usagePercent ?? 0}
-          caption={`${snapshot.info.cpuModel} · ${snapshot.info.cpuCount} hilos`}
-        >
-          <Sparkline values={history.cpu} max={100} label="Uso de CPU reciente" />
-        </MetricCard>
-
-        <MetricCard
-          icon="activity"
-          title="Memoria"
-          value={formatPercent(snapshot.memory.usagePercent)}
-          percent={snapshot.memory.usagePercent}
-          caption={`${formatFileSize(snapshot.memory.usedBytes)} de ${formatFileSize(snapshot.memory.totalBytes)} · ${formatFileSize(snapshot.memory.freeBytes)} disponibles`}
-        >
-          <Sparkline values={history.memory} max={100} label="Uso de memoria reciente" />
-        </MetricCard>
-
-        <MetricCard
-          icon="monitor"
-          title="Gráfica"
-          value={sample?.gpu.usagePercent == null ? NOT_AVAILABLE : formatPercent(sample.gpu.usagePercent)}
-          percent={sample?.gpu.usagePercent ?? undefined}
-          caption={
-            sample?.gpu.dedicatedMemoryBytes == null
-              ? 'Memoria dedicada no disponible en este sistema.'
-              : `${formatFileSize(sample.gpu.dedicatedMemoryBytes)} de memoria dedicada en uso`
-          }
-        >
-          {sample?.gpu.usagePercent != null && (
-            <Sparkline values={sampleHistory.gpu} max={100} label="Uso de la gráfica reciente" />
-          )}
-        </MetricCard>
-
-        {showBattery && battery && (
+      {/* Tres tarjetas por fila: procesador, memoria y gráfica arriba; disco, red y, si la hay,
+          batería abajo. data-count le dice al CSS cómo repartir la segunda fila. */}
+      <div className={styles.metricsArea}>
+        <div className={styles.metrics} data-count={showBattery && battery ? 6 : 5}>
           <MetricCard
-            icon="battery"
-            title="Batería"
-            value={`${Math.round(battery.level * 100)}%`}
-            percent={battery.level * 100}
-            caption={[
-              battery.charging ? 'Cargando' : 'Con batería',
-              formatRemaining(battery.charging ? battery.chargingSecondsLeft : battery.dischargingSecondsLeft),
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-          />
-        )}
+            icon="cpu"
+            title="Procesador"
+            value={formatPercent(snapshot.cpu.usagePercent)}
+            percent={snapshot.cpu.usagePercent ?? 0}
+            caption={`${snapshot.info.cpuModel} · ${snapshot.info.cpuCount} hilos`}
+          >
+            <Sparkline values={history.cpu} max={100} label="Uso de CPU reciente" />
+          </MetricCard>
 
-        <MetricCard
-          icon="wifi"
-          title="Red"
-          value={online ? 'Conectado' : 'Sin conexión'}
-          caption={snapshot.network.interfaceName ?? 'Adaptador no identificado'}
-        >
-          <InfoList
-            rows={[
-              ['Bajada', formatSpeed(snapshot.network.downloadBytesPerSecond)],
-              ['Subida', formatSpeed(snapshot.network.uploadBytesPerSecond)],
-            ]}
-          />
-        </MetricCard>
+          <MetricCard
+            icon="activity"
+            title="Memoria"
+            value={formatPercent(snapshot.memory.usagePercent)}
+            percent={snapshot.memory.usagePercent}
+            caption={`${formatFileSize(snapshot.memory.usedBytes)} de ${formatFileSize(snapshot.memory.totalBytes)} · ${formatFileSize(snapshot.memory.freeBytes)} disponibles`}
+          >
+            <Sparkline values={history.memory} max={100} label="Uso de memoria reciente" />
+          </MetricCard>
 
-        <MetricCard
-          icon="hard-drive"
-          title="Actividad de disco"
-          value={diskActivity === null ? NOT_AVAILABLE : formatSpeed(diskActivity)}
-          caption={
-            diskActivity === null
-              ? 'Este sistema no expone contadores de disco.'
-              : `Lectura ${formatSpeed(sample?.disk.readBytesPerSecond)} · Escritura ${formatSpeed(sample?.disk.writeBytesPerSecond)}`
-          }
-        >
-          <Sparkline values={sampleHistory.diskRead} label="Lectura de disco reciente" />
-        </MetricCard>
+          <MetricCard
+            icon="monitor"
+            title="Gráfica"
+            value={sample?.gpu.usagePercent == null ? missing : formatPercent(sample.gpu.usagePercent)}
+            percent={sample?.gpu.usagePercent ?? undefined}
+            caption={
+              sample?.gpu.dedicatedMemoryBytes == null
+                ? 'Memoria dedicada no disponible en este sistema.'
+                : `${formatFileSize(sample.gpu.dedicatedMemoryBytes)} de memoria dedicada en uso`
+            }
+          >
+            {/* Sin lectura de la gráfica no se reserva el hueco: «Recogiendo datos…» sería falso
+                en un sistema que nunca va a informar de ella. */}
+            {sample?.gpu.usagePercent != null && (
+              <Sparkline values={sampleHistory.gpu} max={100} label="Uso de la gráfica reciente" />
+            )}
+          </MetricCard>
+
+          <MetricCard
+            icon="hard-drive"
+            title="Actividad de disco"
+            value={diskActivity === null ? missing : formatSpeed(diskActivity)}
+            caption={
+              diskActivity === null
+                ? measuring
+                  ? 'La velocidad sale de comparar dos lecturas; llega en unos segundos.'
+                  : 'Este sistema no expone contadores de disco.'
+                : `Lectura ${formatSpeed(sample?.disk.readBytesPerSecond)} · Escritura ${formatSpeed(sample?.disk.writeBytesPerSecond)}`
+            }
+          >
+            <Sparkline values={sampleHistory.diskRead} label="Lectura de disco reciente" />
+          </MetricCard>
+
+          <MetricCard
+            icon="wifi"
+            title="Red"
+            value={online ? 'Conectado' : 'Sin conexión'}
+            caption={snapshot.network.interfaceName ?? 'Adaptador no identificado'}
+          >
+            <InfoList
+              rows={[
+                ['Bajada', formatSpeed(snapshot.network.downloadBytesPerSecond)],
+                ['Subida', formatSpeed(snapshot.network.uploadBytesPerSecond)],
+              ]}
+            />
+          </MetricCard>
+
+          {showBattery && battery && (
+            <MetricCard
+              icon="battery"
+              title="Batería"
+              value={`${Math.round(battery.level * 100)}%`}
+              percent={battery.level * 100}
+              caption={[
+                battery.charging ? 'Cargando' : 'Con batería',
+                formatRemaining(battery.charging ? battery.chargingSecondsLeft : battery.dischargingSecondsLeft),
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            />
+          )}
+        </div>
       </div>
 
-      <div className={`${styles.grid} ${styles.gridWide}`}>
+      <div className={styles.grid}>
         <SectionCard icon="cpu" title="Más CPU">
           <TopProcesses items={top.cpu} render={(item) => formatPercent(item.cpuPercent)} />
         </SectionCard>
@@ -185,41 +194,43 @@ export function Overview() {
         </SectionCard>
       </div>
 
-      <SectionCard icon="hard-drive" title="Almacenamiento">
-        {snapshot.disks.length === 0 ? (
-          <p className={styles.caption}>{NOT_AVAILABLE} en este equipo.</p>
-        ) : (
-          <div className={styles.diskList}>
-            {snapshot.disks.map((disk) => (
-              <div key={disk.mount} className={styles.diskRow}>
-                <span className={styles.diskName}>{disk.mount}</span>
-                <span className={styles.diskValue}>
-                  {formatFileSize(disk.freeBytes)} libres de {formatFileSize(disk.totalBytes)}
-                </span>
-                <div className={styles.diskBar}>
-                  <UsageBar percent={disk.usagePercent} />
+      <div className={styles.grid}>
+        <SectionCard icon="hard-drive" title="Almacenamiento">
+          {snapshot.disks.length === 0 ? (
+            <p className={styles.caption}>{NOT_AVAILABLE} en este equipo.</p>
+          ) : (
+            <div className={styles.diskList}>
+              {snapshot.disks.map((disk) => (
+                <div key={disk.mount} className={styles.diskRow}>
+                  <span className={styles.diskName}>{disk.mount}</span>
+                  <span className={styles.diskValue}>
+                    {formatFileSize(disk.freeBytes)} libres de {formatFileSize(disk.totalBytes)}
+                  </span>
+                  <div className={styles.diskBar}>
+                    <UsageBar percent={disk.usagePercent} />
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </SectionCard>
+              ))}
+            </div>
+          )}
+        </SectionCard>
 
-      <SectionCard icon="sliders" title="Este equipo">
-        <InfoList
-          rows={[
-            ['Sistema operativo', snapshot.info.osName],
-            ['Versión', snapshot.info.osRelease],
-            ['Arquitectura', snapshot.info.arch],
-            ['Nombre del equipo', snapshot.info.hostname],
-            ['Encendido desde hace', formatUptime(snapshot.uptimeSeconds)],
-          ]}
-        />
-        <p className={styles.privacyNote}>
-          Estos datos se leen en tu ordenador y solo se muestran aquí. Nexus Study no los guarda ni los envía a ningún
-          servicio.
-        </p>
-      </SectionCard>
+        <SectionCard icon="sliders" title="Este equipo">
+          <InfoList
+            rows={[
+              ['Sistema operativo', snapshot.info.osName],
+              ['Versión', snapshot.info.osRelease],
+              ['Arquitectura', snapshot.info.arch],
+              ['Nombre del equipo', snapshot.info.hostname],
+              ['Encendido desde hace', formatUptime(snapshot.uptimeSeconds)],
+            ]}
+          />
+          <p className={styles.privacyNote}>
+            Estos datos se leen en tu ordenador y solo se muestran aquí. Nexus Study no los guarda ni los envía a
+            ningún servicio.
+          </p>
+        </SectionCard>
+      </div>
     </>
   );
 }

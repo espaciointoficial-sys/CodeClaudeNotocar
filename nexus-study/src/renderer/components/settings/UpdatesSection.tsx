@@ -43,6 +43,7 @@ export function UpdatesSection() {
 
   const isDev = status.state === 'disabled-dev';
   const showVersionSuffix = status.availableVersion && status.state !== 'up-to-date' && status.state !== 'idle';
+  const percent = Math.min(100, Math.max(0, status.percent ?? 0));
 
   const handleCheck = async () => {
     setChecking(true);
@@ -55,47 +56,60 @@ export function UpdatesSection() {
 
   return (
     <section className={styles.section}>
-      <h2>Actualizaciones</h2>
-
-      <div className={styles.versionRow}>
-        <span>Versión actual</span>
-        <strong>v{status.currentVersion}</strong>
-      </div>
+      <header className={styles.cardHeader}>
+        <span className={styles.tile} aria-hidden="true">
+          <Icon name="refresh" size={15} />
+        </span>
+        <h2 className={styles.title}>Actualizaciones</h2>
+        <div className={styles.versionRow}>
+          <span>Versión actual</span>
+          <strong>v{status.currentVersion}</strong>
+        </div>
+      </header>
 
       <div className={styles.statusRow}>
-        <span className={styles.statusIcon} data-tone={status.state}>
+        <span className={styles.statusIcon} data-tone={status.state} aria-hidden="true">
           <Icon name={STATE_ICON[status.state]} size={16} />
         </span>
         <div className={styles.statusText}>
-          <p>
+          <p className={styles.statusLabel}>
             {STATE_LABEL[status.state]}
             {showVersionSuffix ? ` (v${status.availableVersion})` : ''}
           </p>
           {!isDev && <p className={styles.checkedAt}>{formatCheckedAt(status.lastCheckedAt)}</p>}
+
+          {/* La barra crece con scaleX y no con width: el navegador la compone sin repintar. */}
+          {status.state === 'downloading' && (
+            <div
+              className={styles.progressTrack}
+              role="progressbar"
+              aria-label="Progreso de la descarga"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(percent)}
+            >
+              <div className={styles.progressFill} style={{ transform: `scaleX(${percent / 100})` }} />
+            </div>
+          )}
+
+          {status.state === 'error' && status.error && <p className={styles.error}>{status.error}</p>}
+
+          {status.availableVersion &&
+            (status.state === 'available' || status.state === 'downloading' || status.state === 'downloaded') && (
+              <a
+                className={styles.notesLink}
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  void window.api.system.openExternal(`${REPO_URL}/releases/tag/v${status.availableVersion}`);
+                }}
+              >
+                Ver notas de la versión v{status.availableVersion}
+                <Icon name="external-link" size={13} />
+              </a>
+            )}
         </div>
       </div>
-
-      {status.state === 'downloading' && (
-        <div className={styles.progressTrack}>
-          <div className={styles.progressFill} style={{ width: `${status.percent ?? 0}%` }} />
-        </div>
-      )}
-
-      {status.state === 'error' && status.error && <p className={styles.error}>{status.error}</p>}
-
-      {status.availableVersion && (status.state === 'available' || status.state === 'downloading' || status.state === 'downloaded') && (
-        <a
-          className={styles.notesLink}
-          href="#"
-          onClick={(e) => {
-            e.preventDefault();
-            void window.api.system.openExternal(`${REPO_URL}/releases/tag/v${status.availableVersion}`);
-          }}
-        >
-          Ver notas de la versión v{status.availableVersion}
-          <Icon name="external-link" size={13} />
-        </a>
-      )}
 
       <div className={styles.actions}>
         <Button

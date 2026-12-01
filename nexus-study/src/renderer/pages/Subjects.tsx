@@ -108,34 +108,59 @@ export function Subjects({
       <PageHeader
         title="Asignaturas"
         description="Organiza tus materias y accede a sus apuntes, tareas y calendario."
-        actions={<Button variant="primary" onClick={() => setFormTarget('new')}>+ Nueva asignatura</Button>}
+        actions={
+          <Button variant="primary" onClick={() => setFormTarget('new')}>
+            <Icon name="plus" size={14} />
+            Nueva asignatura
+          </Button>
+        }
       />
 
       <div className="page-body">
         <div className={styles.toolbar}>
-          <input
-            className="input"
-            placeholder="Buscar por nombre o profesor…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            style={{ maxWidth: 280 }}
-          />
-          <select className="select" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}>
+          <div className={styles.search}>
+            <Icon name="search" size={15} />
+            <input
+              className="input"
+              placeholder="Buscar por nombre o profesor…"
+              aria-label="Buscar asignaturas"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <select
+            className="select"
+            aria-label="Estado"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
+          >
             <option value="active">Activas</option>
             <option value="archived">Archivadas</option>
             <option value="all">Todas</option>
           </select>
-          <select className="select" value={sortKey} onChange={(e) => setSortKey(e.target.value as SortKey)}>
+          <select className="select" aria-label="Ordenar por" value={sortKey} onChange={(e) => setSortKey(e.target.value as SortKey)}>
             <option value="position">Orden manual</option>
             <option value="name">Nombre</option>
             <option value="lastAccessedAt">Última apertura</option>
             <option value="createdAt">Creación</option>
           </select>
-          <div className={styles.layoutToggle}>
-            <button data-active={layout === 'grid'} onClick={() => setLayout('grid')} aria-label="Vista de tarjetas" data-tooltip="Vista de tarjetas">
+          <div className={styles.layoutToggle} role="group" aria-label="Vista">
+            <button
+              data-active={layout === 'grid'}
+              aria-pressed={layout === 'grid'}
+              onClick={() => setLayout('grid')}
+              aria-label="Vista de tarjetas"
+              data-tooltip="Vista de tarjetas"
+            >
               <Icon name="grid" size={16} />
             </button>
-            <button data-active={layout === 'list'} onClick={() => setLayout('list')} aria-label="Vista de lista" data-tooltip="Vista de lista">
+            <button
+              data-active={layout === 'list'}
+              aria-pressed={layout === 'list'}
+              onClick={() => setLayout('list')}
+              aria-label="Vista de lista"
+              data-tooltip="Vista de lista"
+            >
               <Icon name="list" size={16} />
             </button>
           </div>

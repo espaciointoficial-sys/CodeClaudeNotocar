@@ -6,8 +6,9 @@
 
 .card {
   background: var(--bg-surface);
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-xs);
   padding: var(--space-4);
   display: flex;
   flex-direction: column;
@@ -15,7 +16,9 @@
 }
 
 .card h2 {
-  font-size: 14px;
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--text-primary);
 }
 
 .summaryList {
@@ -25,7 +28,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .summaryList li {
@@ -42,7 +45,7 @@
 
 .muted {
   color: var(--text-muted);
-  font-size: 12.5px;
+  font-size: var(--text-sm);
 }
 
 .comingSoonHead {
@@ -59,23 +62,23 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-md);
-  background: var(--bg-subtle);
+  background: var(--bg-sunken);
   color: var(--text-secondary);
 }
 
 .badgeSoon {
   display: inline-block;
   margin-top: 2px;
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   color: var(--accent);
   background: var(--accent-soft);
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
 }
 
 .comingSoonText {
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   color: var(--text-secondary);
 }
 
@@ -87,11 +90,18 @@
   background: var(--bg-subtle);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  text-decoration: none;
   padding: 7px 14px;
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   font-weight: 600;
+}
+
+.externalLink {
+  transition: background-color var(--ease-fast), border-color var(--ease-fast);
 }
 
 .externalLink:hover {
   background: var(--bg-hover);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border-strong));
 }

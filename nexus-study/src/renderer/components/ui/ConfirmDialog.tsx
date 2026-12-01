@@ -35,7 +35,15 @@ export function ConfirmDialog({
         </>
       }
     >
-      <div style={{ whiteSpace: 'pre-line' }}>{message}</div>
+      <div
+        style={{
+          whiteSpace: 'pre-line',
+          color: 'var(--text-secondary)',
+          lineHeight: 'var(--leading-relaxed)',
+        }}
+      >
+        {message}
+      </div>
     </Modal>
   );
 }

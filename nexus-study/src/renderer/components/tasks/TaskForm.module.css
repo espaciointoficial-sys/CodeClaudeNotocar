@@ -1,0 +1,6 @@
+/* Prioridad y fecha límite van juntas: son los dos datos cortos que se eligen después del título. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}

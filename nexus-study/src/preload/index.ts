@@ -90,6 +90,35 @@ const api: NexusApi = {
     runQuickAction: (id) => ipcRenderer.invoke(IPC_CHANNELS.monitor.runQuickAction, id),
     latency: () => ipcRenderer.invoke(IPC_CHANNELS.monitor.latency),
   },
+  ai: {
+    assistants: () => ipcRenderer.invoke(IPC_CHANNELS.ai.assistants),
+    launchAssistant: (id) => ipcRenderer.invoke(IPC_CHANNELS.ai.launchAssistant, id),
+    ollamaStatus: () => ipcRenderer.invoke(IPC_CHANNELS.ai.ollamaStatus),
+    chat: (requestId, request) => ipcRenderer.invoke(IPC_CHANNELS.ai.chat, requestId, request),
+    cancelChat: (requestId) => ipcRenderer.invoke(IPC_CHANNELS.ai.cancelChat, requestId),
+    unloadModel: (model) => ipcRenderer.invoke(IPC_CHANNELS.ai.unloadModel, model),
+    unloadUsed: () => ipcRenderer.invoke(IPC_CHANNELS.ai.unloadUsed),
+    onChatEvent: (callback) => {
+      const listener = (_event: Electron.IpcRendererEvent, chatEvent: Parameters<typeof callback>[0]) =>
+        callback(chatEvent);
+      ipcRenderer.on(IPC_CHANNELS.ai.chatEvent, listener);
+      return () => ipcRenderer.removeListener(IPC_CHANNELS.ai.chatEvent, listener);
+    },
+  },
+  agents: {
+    engines: () => ipcRenderer.invoke(IPC_CHANNELS.agents.engines),
+    workspace: () => ipcRenderer.invoke(IPC_CHANNELS.agents.workspace),
+    chooseFolder: () => ipcRenderer.invoke(IPC_CHANNELS.agents.chooseFolder),
+    capabilities: (engine) => ipcRenderer.invoke(IPC_CHANNELS.agents.capabilities, engine),
+    send: (requestId, request) => ipcRenderer.invoke(IPC_CHANNELS.agents.send, requestId, request),
+    cancel: (requestId) => ipcRenderer.invoke(IPC_CHANNELS.agents.cancel, requestId),
+    onEvent: (callback) => {
+      const listener = (_event: Electron.IpcRendererEvent, agentEvent: Parameters<typeof callback>[0]) =>
+        callback(agentEvent);
+      ipcRenderer.on(IPC_CHANNELS.agents.event, listener);
+      return () => ipcRenderer.removeListener(IPC_CHANNELS.agents.event, listener);
+    },
+  },
   updates: {
     getStatus: () => ipcRenderer.invoke(IPC_CHANNELS.updates.getStatus),
     check: () => ipcRenderer.invoke(IPC_CHANNELS.updates.check),

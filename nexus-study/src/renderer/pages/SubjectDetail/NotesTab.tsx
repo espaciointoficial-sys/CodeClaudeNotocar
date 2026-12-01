@@ -3,6 +3,7 @@ import type { Note } from '@shared/types';
 import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
+import { Icon } from '../../components/ui/Icon';
 import { formatDateTime } from '../../lib/format';
 import styles from './NotesTab.module.css';
 
@@ -35,7 +36,7 @@ function NoteEditor({ note, onSaved, onDelete }: { note: Note; onSaved: () => vo
           }}
         />
         <div className={styles.editorActions}>
-          <span className={styles.saveIndicator}>
+          <span className={styles.saveIndicator} data-state={saveState} aria-live="polite">
             {saveState === 'saving' ? 'Guardando…' : saveState === 'saved' ? 'Guardado' : ''}
           </span>
           <Button size="sm" variant="danger" onClick={onDelete}>
@@ -101,20 +102,32 @@ export function NotesTab({ subjectId }: { subjectId: string }) {
     <div className={styles.layout}>
       <div className={styles.sidebar}>
         <div className={styles.sidebarHeader}>
-          <input className="input" placeholder="Buscar notas…" value={search} onChange={(e) => setSearch(e.target.value)} />
-          <Button size="sm" variant="primary" onClick={handleCreate}>
-            + Nota
+          <input
+            className="input"
+            placeholder="Buscar notas…"
+            aria-label="Buscar notas"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <Button size="sm" variant="primary" icon={<Icon name="plus" size={13} />} onClick={handleCreate}>
+            Nota
           </Button>
         </div>
         {filtered.length === 0 ? (
-          <EmptyState icon="edit" title="Sin notas" description="Crea notas para resumir ideas clave de la asignatura." />
+          <EmptyState compact icon="edit" title="Sin notas" description="Crea notas para resumir ideas clave de la asignatura." />
         ) : (
           <ul className={styles.noteList}>
             {filtered.map((note) => (
               <li key={note.id}>
-                <button className={styles.noteItem} data-active={note.id === selectedId} onClick={() => setSelectedId(note.id)}>
+                <button
+                  className={styles.noteItem}
+                  data-active={note.id === selectedId}
+                  aria-current={note.id === selectedId ? 'true' : undefined}
+                  onClick={() => setSelectedId(note.id)}
+                >
                   <strong>{note.title || 'Sin título'}</strong>
-                  <span>{formatDateTime(note.updatedAt)}</span>
+                  {note.content.trim() && <span className={styles.excerpt}>{note.content.trim().slice(0, 140)}</span>}
+                  <span className={styles.date}>{formatDateTime(note.updatedAt)}</span>
                 </button>
               </li>
             ))}

@@ -1,26 +1,61 @@
 .toolbar {
   display: flex;
-  gap: var(--space-3);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
   margin-bottom: var(--space-5);
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-3);
   background: var(--bg-surface);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
 }
 
-.group {
-  margin-bottom: var(--space-5);
+.toolbar select {
+  width: auto;
+  flex: 0 0 auto;
 }
 
-.group h3 {
-  font-size: 12.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* Cada grupo temporal lleva su título y un contador; las filas ya son tarjetas compactas, así que
+   se apilan sin otra tarjeta alrededor. */
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.groupTitle {
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.groupCount {
+  min-width: 20px;
+  padding: 0 7px;
+  border-radius: var(--radius-full);
+  background: var(--bg-hover);
   color: var(--text-muted);
-  margin-bottom: var(--space-2);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
-.group h3[data-bucket='overdue'] {
+.groupHead[data-bucket='overdue'] .groupTitle {
+  color: var(--danger);
+}
+
+.groupHead[data-bucket='overdue'] .groupCount {
+  background: var(--danger-soft);
   color: var(--danger);
 }
 
@@ -28,9 +63,4 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-}
-
-.toolbar select {
-  width: auto;
-  flex: 0 0 auto;
 }

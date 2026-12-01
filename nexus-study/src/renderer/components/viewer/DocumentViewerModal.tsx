@@ -113,9 +113,18 @@ export function DocumentViewerModal({ documentId }: { documentId: string }) {
             <Icon name="chevron-left" size={15} />
             Volver
           </button>
-          <h1 className={styles.title}>{doc.title}</h1>
+          <span className={styles.divider} aria-hidden="true" />
+          <div className={styles.titleWrap}>
+            <span className={styles.fileIcon} data-kind={isPdf ? 'pdf' : 'image'} aria-hidden="true">
+              <Icon name={isPdf ? 'file' : 'image'} size={15} />
+            </span>
+            <h1 className={styles.title} title={doc.title}>
+              {doc.title}
+            </h1>
+          </div>
           <div className={styles.headerActions}>
-            <button onClick={() => setPanelOpen((v) => !v)} data-active={panelOpen}>
+            <button onClick={() => setPanelOpen((v) => !v)} data-active={panelOpen} aria-pressed={panelOpen}>
+              <Icon name="message-square" size={14} />
               Notas y marcadores
             </button>
             <button
@@ -124,6 +133,7 @@ export function DocumentViewerModal({ documentId }: { documentId: string }) {
                 setPanelOpen(false);
               }}
             >
+              <Icon name="graduation-cap" size={14} />
               Modo estudio
             </button>
           </div>

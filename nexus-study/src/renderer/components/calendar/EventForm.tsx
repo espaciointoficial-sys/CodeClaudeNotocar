@@ -3,6 +3,7 @@ import type { AcademicEvent, AcademicEventType, EventInput, SubjectWithStats } f
 import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
 import { FormField } from '../ui/FormField';
+import styles from './EventForm.module.css';
 
 const TYPE_LABEL: Record<AcademicEventType, string> = {
   exam: 'Examen',
@@ -81,27 +82,29 @@ export function EventForm({ event, fixedSubjectId, defaultStartAt, onSubmit, onC
       <FormField label="Título" required error={error ?? undefined}>
         <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
       </FormField>
-      <FormField label="Tipo">
-        <select className="select" value={type} onChange={(e) => setType(e.target.value as AcademicEventType)}>
-          {Object.entries(TYPE_LABEL).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </FormField>
-      {!fixedSubjectId && (
-        <FormField label="Asignatura (opcional)">
-          <select className="select" value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
-            <option value="">Sin asignatura</option>
-            {subjects.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
+      <div className={fixedSubjectId ? undefined : styles.pair}>
+        <FormField label="Tipo">
+          <select className="select" value={type} onChange={(e) => setType(e.target.value as AcademicEventType)}>
+            {Object.entries(TYPE_LABEL).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
               </option>
             ))}
           </select>
         </FormField>
-      )}
+        {!fixedSubjectId && (
+          <FormField label="Asignatura (opcional)">
+            <select className="select" value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
+              <option value="">Sin asignatura</option>
+              {subjects.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </FormField>
+        )}
+      </div>
       <FormField label="Inicio">
         <input type="datetime-local" className="input" value={startAt} onChange={(e) => setStartAt(e.target.value)} />
       </FormField>

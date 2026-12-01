@@ -3,6 +3,8 @@ import type { AcademicEvent, AcademicEventType, EventInput, StudyTask, SubjectWi
 import { PageHeader } from '../components/layout/PageHeader';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
+import { Icon } from '../components/ui/Icon';
+import { Spinner } from '../components/ui/Spinner';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { EventForm } from '../components/calendar/EventForm';
 import { EventListItem } from '../components/calendar/EventListItem';
@@ -93,11 +95,21 @@ export function Agenda() {
       <PageHeader
         title="Agenda"
         description="Tus próximos exámenes, entregas y tareas en un solo lugar."
-        actions={<Button variant="primary" onClick={() => setFormOpen(true)}>+ Nuevo evento</Button>}
+        actions={
+          <Button variant="primary" onClick={() => setFormOpen(true)}>
+            <Icon name="plus" size={14} />
+            Nuevo evento
+          </Button>
+        }
       />
       <div className="page-body">
         <div className={styles.toolbar}>
-          <select className="select" value={subjectFilter} onChange={(e) => setSubjectFilter(e.target.value)}>
+          <select
+            className="select"
+            aria-label="Filtrar por asignatura"
+            value={subjectFilter}
+            onChange={(e) => setSubjectFilter(e.target.value)}
+          >
             <option value="">Todas las asignaturas</option>
             {subjects.map((s) => (
               <option key={s.id} value={s.id}>
@@ -105,7 +117,12 @@ export function Agenda() {
               </option>
             ))}
           </select>
-          <select className="select" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as AcademicEventType | '')}>
+          <select
+            className="select"
+            aria-label="Filtrar por tipo de evento"
+            value={typeFilter}
+            onChange={(e) => setTypeFilter(e.target.value as AcademicEventType | '')}
+          >
             <option value="">Todos los tipos de evento</option>
             <option value="exam">Examen</option>
             <option value="assignment">Entrega</option>
@@ -115,7 +132,9 @@ export function Agenda() {
           </select>
         </div>
 
-        {events === null || tasks === null ? null : isEmpty ? (
+        {events === null || tasks === null ? (
+          <Spinner />
+        ) : isEmpty ? (
           <EmptyState
             icon="calendar"
             title="No tienes nada programado"
@@ -123,14 +142,17 @@ export function Agenda() {
             action={<Button onClick={() => setFormOpen(true)}>Crear evento</Button>}
           />
         ) : (
-          <>
+          <div className={styles.groups}>
             {BUCKET_ORDER.map((bucket) => {
               const bucketEvents = eventsByBucket.get(bucket) ?? [];
               const bucketTasks = tasksByBucket.map.get(bucket) ?? [];
               if (bucketEvents.length === 0 && bucketTasks.length === 0) return null;
               return (
                 <section key={bucket} className={styles.group}>
-                  <h3 data-bucket={bucket}>{AGENDA_BUCKET_LABEL[bucket]}</h3>
+                  <header className={styles.groupHead} data-bucket={bucket}>
+                    <h2 className={styles.groupTitle}>{AGENDA_BUCKET_LABEL[bucket]}</h2>
+                    <span className={styles.groupCount}>{bucketEvents.length + bucketTasks.length}</span>
+                  </header>
                   <div className={styles.list}>
                     {bucketEvents.map((event) => (
                       <EventListItem
@@ -158,7 +180,10 @@ export function Agenda() {
 
             {tasksByBucket.noDate.length > 0 && (
               <section className={styles.group}>
-                <h3>Tareas sin fecha</h3>
+                <header className={styles.groupHead}>
+                  <h2 className={styles.groupTitle}>Tareas sin fecha</h2>
+                  <span className={styles.groupCount}>{tasksByBucket.noDate.length}</span>
+                </header>
                 <div className={styles.list}>
                   {tasksByBucket.noDate.map((task) => (
                     <TaskListItem
@@ -172,7 +197,7 @@ export function Agenda() {
                 </div>
               </section>
             )}
-          </>
+          </div>
         )}
       </div>
 

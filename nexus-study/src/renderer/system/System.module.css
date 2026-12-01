@@ -1,62 +1,6 @@
-/* El espacio Sistema comparte componentes, tipografía y estructura con el resto de Nexus Study;
-   lo único que cambia es el color de acento, redefinido aquí para todo el subárbol. Como las
-   variables se heredan, los botones, barras e iconos existentes cambian de color sin tocar ni una
-   línea de su código, y el espacio Estudio no se entera. Los tres bloques (claro, oscuro por
-   preferencia del sistema y oscuro forzado) siguen el mismo esquema que theme.css. */
-.workspace {
-  --accent: #0d8d9c;
-  --accent-strong: #0a707d;
-  --accent-soft: #e0f2f4;
-  --accent-secondary: #3fb3c0;
-}
-
-@media (prefers-color-scheme: dark) {
-  :global(:root:not([data-theme='light'])) .workspace {
-    --accent: #4fd0e0;
-    --accent-strong: #7fe0ec;
-    --accent-soft: #10303a;
-    --accent-secondary: #6fdae8;
-  }
-}
-
-:global(:root[data-theme='dark']) .workspace {
-  --accent: #4fd0e0;
-  --accent-strong: #7fe0ec;
-  --accent-soft: #10303a;
-  --accent-secondary: #6fdae8;
-}
-
-.workspace {
-  display: flex;
-  height: 100vh;
-  width: 100vw;
-  background: var(--bg-app);
-  padding: var(--space-3);
-  gap: var(--space-3);
-  animation: appear 180ms cubic-bezier(0.2, 0, 0.2, 1);
-}
-
-@keyframes appear {
-  from {
-    opacity: 0;
-  }
-}
-
-/* El espacio inactivo se oculta en vez de desmontarse: así conserva la pantalla en la que estabas
-   y el historial recogido. Las consultas sí se detienen, porque el proveedor las corta al dejar de
-   estar activo, de modo que un espacio oculto no cuesta nada. */
-.workspace.hidden {
-  display: none;
-}
-
-.content {
-  flex: 1;
-  overflow-y: auto;
-  min-width: 0;
-  background: var(--bg-subtle);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-sm);
-}
+/* Estilos de las pantallas del espacio Sistema. El marco (barra lateral y superficie de contenido)
+   y el color de acento del espacio vienen de WorkspaceShell y de theme.css; aquí solo se combinan
+   los tokens del sistema de diseño, sin tamaños de letra, radios ni colores propios. */
 
 /* ---- Avisos ---- */
 
@@ -64,68 +8,125 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-4);
 }
 
 .alert {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
   background: var(--warning-soft);
   color: var(--warning);
+  border: 1px solid color-mix(in srgb, var(--warning) 22%, transparent);
   border-radius: var(--radius-md);
-  padding: 10px var(--space-4);
-  font-size: 12.5px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
 }
 
 .alert svg {
   flex-shrink: 0;
 }
 
-/* ---- Tarjetas ---- */
+/* ---- Disposición ---- */
 
+/* Parejas de tarjetas. El mínimo de cada columna crece hasta la mitad del ancho, de modo que nunca
+   caben tres por fila: las tarjetas van de dos en dos, a la misma altura, y bajan a una sola
+   columna cuando el espacio no da para dos. */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(320px, calc((100% - var(--space-4)) / 2))), 1fr));
   gap: var(--space-4);
   margin-bottom: var(--space-4);
 }
 
-.gridWide {
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-}
-
-.card {
-  background: var(--bg-surface);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  padding: var(--space-4);
+/* Las métricas del resumen se adaptan al ancho de su columna y no al de la ventana, porque la
+   barra lateral puede plegarse y cambiar el espacio disponible sin que la ventana cambie. Un
+   contenedor no puede consultarse a sí mismo, de ahí el envoltorio. */
+.metricsArea {
+  container-type: inline-size;
   margin-bottom: var(--space-4);
 }
 
-.grid .card {
+/* Seis columnas y cada tarjeta ocupa dos: tres por fila. Sin batería quedan cinco, y las dos de la
+   segunda fila se reparten el ancho en vez de dejar un hueco al final. minmax(0, …) impide que un
+   texto largo, como el modelo de la CPU, ensanche su columna. */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.metrics > * {
+  grid-column: span 2;
+}
+
+.metrics[data-count='5'] > :nth-child(n + 4) {
+  grid-column: span 3;
+}
+
+@container (max-width: 760px) {
+  .metrics > *,
+  .metrics[data-count='5'] > :nth-child(n + 4) {
+    grid-column: span 3;
+  }
+
+  .metrics[data-count='5'] > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (max-width: 460px) {
+  .metrics > *,
+  .metrics[data-count='5'] > :nth-child(n + 4),
+  .metrics[data-count='5'] > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Dos columnas dentro de una tarjeta ancha: el gráfico a un lado y los datos al otro. */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  align-items: start;
+  gap: var(--space-4) var(--space-6);
+}
+
+.columns > .infoList,
+.columns > * > .infoList:first-child {
+  margin-top: 0;
+}
+
+/* ---- Tarjetas ---- */
+
+/* Sin overflow: hidden a propósito: convertiría la tarjeta en contenedor de desplazamiento y la
+   cabecera fija de la tabla de procesos dejaría de quedarse arriba. */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  padding: var(--space-5);
+  margin-bottom: var(--space-4);
+}
+
+.grid > .card,
+.metrics > .card {
   margin-bottom: 0;
 }
 
 .cardHead {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
 }
 
 .cardHead h2 {
-  font-size: 13px;
-  color: var(--text-secondary);
+  min-width: 0;
+  font-size: var(--text-base);
   font-weight: 600;
-}
-
-.cardAside {
-  margin-left: auto;
-  font-size: 12px;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
 }
 
 .cardIcon {
@@ -134,58 +135,120 @@
   justify-content: center;
   width: 28px;
   height: 28px;
+  flex-shrink: 0;
   border-radius: var(--radius-sm);
   background: var(--accent-soft);
   color: var(--accent);
-  flex-shrink: 0;
+}
+
+.cardAside {
+  margin-left: auto;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Tarjeta de métrica: columna flexible para que el pie (gráfico o datos) baje hasta el borde y, en
+   una fila de tarjetas de igual altura, todos los gráficos queden alineados. */
+.metricCard {
+  display: flex;
+  flex-direction: column;
+}
+
+.metricFoot {
+  margin-top: auto;
+  padding-top: var(--space-2);
 }
 
 .metricValue {
-  font-size: 26px;
-  font-weight: 700;
-  line-height: 1.1;
-  margin-bottom: var(--space-2);
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
   font-variant-numeric: tabular-nums;
 }
 
+.metricValue + .barTrack {
+  margin-top: var(--space-3);
+}
+
+/* ---- Texto ---- */
+
+/* Párrafos explicativos. El ancho máximo mantiene las líneas legibles en las tarjetas anchas. */
+.cardText {
+  max-width: 75ch;
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  color: var(--text-secondary);
+}
+
 .caption {
-  font-size: 12px;
+  margin-top: var(--space-3);
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
   color: var(--text-muted);
-  margin-top: var(--space-2);
+}
+
+.subhead {
+  margin: var(--space-5) 0 var(--space-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
 }
 
 .unavailable {
-  font-size: 12.5px;
-  color: var(--text-muted);
-  background: var(--bg-subtle);
-  border-radius: var(--radius-md);
   padding: var(--space-3) var(--space-4);
-  line-height: 1.55;
+  background: var(--bg-sunken);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  color: var(--text-muted);
 }
 
 .privacyNote {
-  font-size: 11.5px;
-  color: var(--text-muted);
   margin-top: var(--space-4);
   padding-top: var(--space-3);
   border-top: 1px solid var(--border);
-  line-height: 1.55;
+  font-size: var(--text-xs);
+  line-height: var(--leading-relaxed);
+  color: var(--text-muted);
+}
+
+.buttonRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
 }
 
 /* ---- Barras y gráficos ---- */
 
 .barTrack {
-  height: 7px;
-  background: var(--bg-subtle);
-  border-radius: 999px;
+  height: 6px;
+  background: var(--bg-sunken);
+  border-radius: var(--radius-full);
   overflow: hidden;
 }
 
+/* La barra se dibuja entera y se escala en horizontal: transform lo compone la GPU, mientras que
+   animar width obligaba a maquetar y repintar en cada lectura. No lleva radio propio porque se
+   deformaría al escalar; el extremo redondeado ya lo recorta la pista. */
 .barFill {
+  width: 100%;
   height: 100%;
-  border-radius: 999px;
   background: var(--accent);
-  transition: width var(--ease-base);
+  transform-origin: left center;
+  transition:
+    transform var(--ease-base),
+    background-color var(--ease-base);
 }
 
 .barFill[data-level='medium'] {
@@ -196,131 +259,163 @@
   background: var(--danger);
 }
 
-.spark {
+/* El gráfico y su hueco vacío miden exactamente lo mismo: al llegar los datos no se mueve nada. */
+.spark,
+.sparkEmpty {
   display: block;
   width: 100%;
-  height: 54px;
+  height: 56px;
   margin-top: var(--space-3);
+}
+
+.spark {
   overflow: visible;
+  border-bottom: 1px solid var(--border);
 }
 
 .spark polyline {
   fill: none;
   stroke: var(--accent);
-  stroke-width: 1.6;
+  stroke-width: 1.5;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
 
+.sparkArea {
+  fill: color-mix(in srgb, var(--accent) 12%, transparent);
+  stroke: none;
+}
+
 .sparkEmpty {
-  height: 54px;
-  margin-top: var(--space-3);
   display: flex;
   align-items: center;
-  font-size: 12px;
+  justify-content: center;
+  border-bottom: 1px dashed var(--border-strong);
+  font-size: var(--text-xs);
   color: var(--text-muted);
 }
 
 /* Uso por núcleo: una columna por hilo, tantas como quepan. */
 .cores {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
-  gap: var(--space-2) var(--space-3);
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: var(--space-3) var(--space-4);
 }
 
 .core {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .coreLabel {
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: var(--text-2xs);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 
 /* ---- Listas de datos ---- */
 
-.miniList,
-.infoList {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.infoList,
+.miniList {
   margin: var(--space-3) 0 0;
 }
 
-.infoList {
-  gap: var(--space-2);
-}
-
-.miniList > div,
-.infoList > div {
+.infoList > div,
+.miniList > div {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  gap: var(--space-3);
-  font-size: 12.5px;
+  gap: var(--space-4);
+  padding: var(--space-2) 0;
+  font-size: var(--text-sm);
 }
 
-.miniList dt,
+.infoList > div + div,
+.miniList > div + div {
+  border-top: 1px solid var(--border);
+}
+
 .infoList dt {
-  color: var(--text-muted);
   flex-shrink: 0;
+  color: var(--text-muted);
 }
 
-.miniList dd,
-.infoList dd {
+.infoList dd,
+.miniList dd {
   margin: 0;
+  min-width: 0;
+  text-align: right;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.infoList code {
+  font-size: var(--text-xs);
+}
+
+/* Varias listas seguidas, como una por cada tarjeta gráfica: una línea más marcada las separa. */
+.infoList + .infoList {
+  margin-top: var(--space-4);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border-strong);
+}
+
+/* En la lista de procesos el nombre es lo que cede: se recorta para que la cifra quede entera. */
+.miniList dt {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-primary);
+}
+
+.miniList dd {
+  flex-shrink: 0;
+  color: var(--text-secondary);
 }
 
 .tagList {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin-top: var(--space-3);
 }
 
 .tag {
-  font-size: 11.5px;
+  padding: var(--space-1) var(--space-3);
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
   color: var(--text-secondary);
-  background: var(--bg-subtle);
-  border-radius: 999px;
-  padding: 4px 10px;
 }
 
 /* ---- Discos ---- */
 
 .diskList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: var(--space-4) var(--space-6);
 }
 
 .diskRow {
   display: grid;
-  grid-template-columns: 1fr 190px;
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
   gap: var(--space-2) var(--space-3);
 }
 
 .diskName {
-  font-size: 13px;
+  font-size: var(--text-base);
   font-weight: 600;
-}
-
-.diskMeta {
-  grid-column: 1 / -1;
-  font-size: 11.5px;
-  color: var(--text-muted);
+  color: var(--text-primary);
 }
 
 .diskValue {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-muted);
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -332,78 +427,146 @@
 
 /* ---- Procesos ---- */
 
-.processToolbar {
+.toolbar {
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
   flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
 }
 
-.processToolbar .caption {
-  margin-top: 0;
+.search {
+  position: relative;
+  flex: 1 1 220px;
+  max-width: 300px;
+}
+
+.search svg {
+  position: absolute;
+  left: var(--space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+/* Doble clase para ganar a la regla global de .input sin depender del orden de carga. */
+.search .searchInput {
+  padding-left: calc(var(--space-3) + 15px + var(--space-2));
+}
+
+.toolbar .sortSelect {
+  width: auto;
   margin-left: auto;
 }
 
-.filters {
-  display: flex;
-  gap: var(--space-1);
-  background: var(--bg-subtle);
-  border-radius: var(--radius-sm);
+/* Control segmentado: una pista hundida y la opción elegida como una pieza en relieve. */
+.segmented {
+  display: inline-flex;
+  gap: 2px;
   padding: 3px;
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
 }
 
-.filters button {
+.segmented button {
+  padding: 5px var(--space-3);
   border: none;
+  border-radius: var(--radius-xs);
   background: transparent;
-  border-radius: 6px;
-  padding: 5px 10px;
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 500;
   color: var(--text-secondary);
+  transition:
+    color var(--ease-fast),
+    background-color var(--ease-fast),
+    box-shadow var(--ease-fast);
 }
 
-.filters button[data-active='true'] {
+.segmented button:hover {
+  color: var(--text-primary);
+}
+
+.segmented button[data-active='true'] {
   background: var(--bg-surface);
   color: var(--accent);
-  font-weight: 600;
   box-shadow: var(--shadow-sm);
 }
 
-.processTable {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12.5px;
+.segmented button:focus-visible {
+  outline: none;
+  border-radius: var(--radius-xs);
+  box-shadow: var(--focus-ring);
 }
 
-.processTable th {
+/* La tabla llega hasta los bordes de la tarjeta para que el resaltado de fila ocupe todo el ancho.
+   border-collapse: separate porque, con collapse, los bordes de una cabecera fija no la acompañan
+   al desplazarse. El ancho fijo de las columnas numéricas deja al nombre el resto y su recorte. */
+.table {
+  width: calc(100% + 2 * var(--space-5));
+  margin: var(--space-4) calc(-1 * var(--space-5)) calc(-1 * var(--space-2));
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: var(--text-sm);
+}
+
+.table th,
+.table td {
+  padding: var(--space-2) var(--space-3);
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-left: var(--space-5);
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: var(--space-5);
+}
+
+/* La cabecera se queda arriba al desplazar el contenido, que es el contenedor que hace scroll. */
+.table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-surface);
+  box-shadow: inset 0 -1px 0 var(--border);
   text-align: left;
-  font-size: 11.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: var(--text-muted);
+  font-size: var(--text-2xs);
   font-weight: 600;
-  padding-bottom: var(--space-2);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
 }
 
-.processTable th:not(:first-child) {
+.table th:not(:first-child) {
+  width: 112px;
   text-align: right;
 }
 
-.processTable td {
-  padding: 6px 0;
+.table td {
   border-top: 1px solid var(--border);
+  transition: background-color var(--ease-fast);
   /* Una lista de cientos de filas: el navegador se salta el maquetado de las que no se ven. */
   content-visibility: auto;
-  contain-intrinsic-size: auto 27px;
+  contain-intrinsic-size: auto 36px;
+}
+
+.table tbody tr:first-child td {
+  border-top: none;
+}
+
+.table tbody tr:hover td {
+  background: var(--bg-hover);
 }
 
 .processName {
-  color: var(--text-primary);
-  max-width: 320px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  color: var(--text-primary);
 }
 
 .ownProcess {
@@ -413,34 +576,47 @@
 
 .numeric {
   text-align: right;
-  font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---- Acciones rápidas ---- */
 
 .actionGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
   gap: var(--space-3);
+  margin-top: var(--space-4);
 }
 
 .action {
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
+  padding: var(--space-4);
   text-align: left;
+  color: var(--text-primary);
   background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: var(--space-3);
-  color: var(--text-primary);
-  transition: border-color var(--ease-fast), background-color var(--ease-fast);
+  box-shadow: var(--shadow-xs);
+  transition:
+    border-color var(--ease-fast),
+    background-color var(--ease-fast),
+    box-shadow var(--ease-fast);
 }
 
 .action:hover:not(:disabled) {
-  border-color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
   background: var(--bg-hover);
+}
+
+/* El radio se repite porque la regla global de foco lo cambia. */
+.action:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--focus-ring);
 }
 
 .action:disabled {
@@ -452,67 +628,74 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
   border-radius: var(--radius-sm);
   background: var(--accent-soft);
   color: var(--accent);
-  flex-shrink: 0;
 }
 
 .actionText {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
 }
 
 .actionLabel {
-  font-size: 13px;
+  font-size: var(--text-base);
   font-weight: 600;
 }
 
 .actionHint {
-  font-size: 11.5px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
   color: var(--text-muted);
-  line-height: 1.45;
+}
+
+.actionArrow {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  opacity: 0;
+  transform: translateX(-2px);
+  transition:
+    opacity var(--ease-fast),
+    transform var(--ease-fast);
+}
+
+.action:hover:not(:disabled) .actionArrow,
+.action:focus-visible .actionArrow {
+  opacity: 1;
+  transform: none;
 }
 
 /* ---- Estado de seguridad ---- */
+
+.statusList > * + * {
+  border-top: 1px solid var(--border);
+}
 
 .statusRow {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3) 0;
-  border-top: 1px solid var(--border);
-  font-size: 13px;
-}
-
-.statusRow:first-of-type {
-  border-top: none;
-}
-
-.statusDot {
-  width: 9px;
-  height: 9px;
-  border-radius: 999px;
-  background: var(--text-muted);
-  flex-shrink: 0;
-}
-
-.statusDot[data-state='ok'] {
-  background: var(--success);
-}
-
-.statusDot[data-state='warn'] {
-  background: var(--warning);
+  font-size: var(--text-base);
+  color: var(--text-primary);
 }
 
 .statusValue {
   margin-left: auto;
-  font-size: 12.5px;
-  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+/* Un grupo por antivirus: una línea más marcada separa uno de otro. */
+.statusGroup + .statusGroup {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-strong);
 }
 
 /* ---- Ajustes del espacio ---- */
@@ -521,19 +704,37 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  margin-top: var(--space-4);
 }
 
 .choice {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: 10px var(--space-3);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background: var(--bg-surface);
-  font-size: 13px;
-  color: var(--text-primary);
+  width: 100%;
+  padding: var(--space-3);
   text-align: left;
+  font-size: var(--text-base);
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition:
+    color var(--ease-fast),
+    border-color var(--ease-fast),
+    background-color var(--ease-fast),
+    box-shadow var(--ease-fast);
+}
+
+.choice:hover:not([data-active='true']) {
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
+}
+
+.choice:focus-visible {
+  outline: none;
+  border-radius: var(--radius-md);
+  box-shadow: var(--focus-ring);
 }
 
 .choice[data-active='true'] {
@@ -543,11 +744,32 @@
   font-weight: 600;
 }
 
+/* Marca tipo botón de opción: solo decora, el estado lo comunica aria-pressed. */
+.choiceMark {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  transition:
+    border-color var(--ease-fast),
+    box-shadow var(--ease-fast);
+}
+
+.choice[data-active='true'] .choiceMark {
+  border-color: var(--accent);
+  box-shadow:
+    inset 0 0 0 3px var(--bg-surface),
+    inset 0 0 0 8px var(--accent);
+}
+
 .choiceHint {
   margin-left: auto;
-  font-size: 11.5px;
-  color: var(--text-muted);
+  font-size: var(--text-xs);
   font-weight: 400;
+  text-align: right;
+  color: var(--text-muted);
 }
 
 .choice[data-active='true'] .choiceHint {

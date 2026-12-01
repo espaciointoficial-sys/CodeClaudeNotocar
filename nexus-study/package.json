@@ -1,6 +1,6 @@
 {
   "name": "nexus-study",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Biblioteca digital y espacio de estudio para universitarios.",
   "main": "out/main/index.js",
   "scripts": {
@@ -43,7 +43,10 @@
       "createStartMenuShortcut": true
     },
     "mac": {
-      "target": ["dmg", "zip"],
+      "target": [
+        "dmg",
+        "zip"
+      ],
       "category": "public.app-category.education",
       "icon": "build/icon.png"
     },

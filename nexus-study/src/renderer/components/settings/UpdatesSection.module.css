@@ -1,60 +1,91 @@
+/* Tarjeta de Ajustes con la receta común del sistema de diseño. El ancho máximo y el margen
+   inferior son los mismos que los de las demás secciones de la página de Ajustes. */
 .section {
-  background: var(--bg-surface);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  padding: var(--space-5);
-  margin-bottom: var(--space-4);
   max-width: 640px;
+  margin-bottom: var(--space-4);
+  padding: var(--space-5);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
 }
 
-.section h2 {
-  font-size: 14px;
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   margin-bottom: var(--space-4);
+}
+
+.tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.title {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--text-primary);
 }
 
 .versionRow {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  font-size: 13px;
-  color: var(--text-secondary);
-  padding-bottom: var(--space-3);
-  margin-bottom: var(--space-3);
-  border-bottom: 1px solid var(--border);
+  gap: var(--space-2);
+  margin-left: auto;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
 }
 
 .versionRow strong {
   color: var(--text-primary);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
+/* Panel de estado: todo lo que describe el estado actual (texto, progreso, error y notas) va en
+   la misma columna, junto a su icono. */
 .statusRow {
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
 }
 
 .statusIcon {
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--bg-subtle);
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
   color: var(--text-muted);
+  box-shadow: inset 0 0 0 1px var(--border);
 }
 
 .statusIcon[data-tone='downloaded'],
 .statusIcon[data-tone='up-to-date'] {
   background: var(--success-soft);
   color: var(--success);
+  box-shadow: none;
 }
 
 .statusIcon[data-tone='error'] {
   background: var(--danger-soft);
   color: var(--danger);
+  box-shadow: none;
 }
 
 .statusIcon[data-tone='available'],
@@ -62,57 +93,80 @@
 .statusIcon[data-tone='checking'] {
   background: var(--accent-soft);
   color: var(--accent);
+  box-shadow: none;
 }
 
-.statusText p {
-  font-size: 13.5px;
+.statusText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding-top: 1px;
+}
+
+.statusLabel {
+  font-size: var(--text-base);
+  font-weight: 500;
+  line-height: var(--leading-normal);
   color: var(--text-primary);
 }
 
 .checkedAt {
-  margin-top: 2px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .progressTrack {
+  align-self: stretch;
   height: 6px;
-  border-radius: 3px;
-  background: var(--border);
+  margin-top: var(--space-2);
   overflow: hidden;
-  margin: var(--space-3) 0 0 42px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--accent) 16%, var(--bg-sunken));
 }
 
 .progressFill {
   height: 100%;
   background: var(--accent);
-  border-radius: 3px;
-  transition: width 300ms ease;
+  transform-origin: left center;
+  transition: transform var(--ease-base);
 }
 
 .error {
-  margin: var(--space-2) 0 0 42px;
-  font-size: 12.5px;
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
   color: var(--danger);
 }
 
 .notesLink {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  margin: var(--space-2) 0 0 42px;
-  font-size: 12.5px;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+  border-radius: var(--radius-xs);
+  font-size: var(--text-sm);
+  font-weight: 500;
   color: var(--accent);
+  text-decoration: none;
+}
+
+.notesLink:hover {
+  text-decoration: underline;
 }
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
   margin-top: var(--space-4);
 }
 
 .hint {
   margin-top: var(--space-3);
-  font-size: 12px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
   color: var(--text-muted);
 }

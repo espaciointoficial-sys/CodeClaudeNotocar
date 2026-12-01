@@ -2,40 +2,64 @@
   position: fixed;
   bottom: var(--space-5);
   right: var(--space-5);
+  z-index: 1000;
   display: flex;
   flex-direction: column;
+  align-items: flex-end;
   gap: var(--space-2);
-  z-index: 1000;
+  pointer-events: none;
 }
 
+/* Aviso elevado con el tono en una baldosa de icono, en vez de una franja lateral que choca con
+   el radio de la tarjeta. */
 .toast {
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  max-width: 360px;
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
   background: var(--bg-surface-raised);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-md);
-  font-size: 13px;
-  max-width: 320px;
-  animation: slide-in 160ms ease-out;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  color: var(--text-primary);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  pointer-events: auto;
+  animation: slide-in var(--ease-out);
 }
 
-.info {
-  border-left: 3px solid var(--accent);
+.icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-full);
 }
-.success {
-  border-left: 3px solid var(--success);
+
+.message {
+  min-width: 0;
+  padding-top: 1px;
 }
-.error {
-  border-left: 3px solid var(--danger);
+
+.info .icon {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.success .icon {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.error .icon {
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 @keyframes slide-in {
   from {
-    transform: translateY(8px);
     opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
+    transform: translateY(8px) scale(0.98);
   }
 }

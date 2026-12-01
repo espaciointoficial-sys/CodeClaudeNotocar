@@ -4,9 +4,18 @@ import type {
   AcademicEvent,
   AgendaRange,
   AppSettings,
+  AgentCapabilities,
+  AgentEngine,
+  AgentEngineInfo,
+  AgentEvent,
+  AgentRequest,
+  AgentWorkspace,
   AppSettingsInput,
+  AssistantInfo,
   Bookmark,
   BookmarkInput,
+  ChatEvent,
+  ChatRequest,
   DocumentFilters,
   DocumentInput,
   DocumentItem,
@@ -19,6 +28,7 @@ import type {
   LibraryFilters,
   Note,
   NoteInput,
+  OllamaStatus,
   StatsPeriod,
   StatsSummary,
   StudySession,
@@ -140,6 +150,47 @@ export interface NexusApi {
     /** Mide la latencia hasta la puerta de enlace local. No contacta con ningún servidor externo. */
     latency: () => Promise<SystemLatency>;
   };
+  /**
+   * Inteligencia artificial. Los asistentes solo se detectan y se abren; los modelos locales se
+   * consultan a través de Ollama en 127.0.0.1. Ningún método acepta rutas ni comandos: los
+   * identificadores se validan contra listas fijas y los modelos contra los que Ollama tiene.
+   */
+  ai: {
+    /** Asistentes conocidos y si están instalados en este equipo. */
+    assistants: () => Promise<AssistantInfo[]>;
+    /** Abre un asistente. Devuelve false si el usuario cancela la elección de carpeta. */
+    launchAssistant: (id: string) => Promise<boolean>;
+    /** Estado de Ollama: si responde, su versión, los modelos instalados y los cargados. */
+    ollamaStatus: () => Promise<OllamaStatus>;
+    /**
+     * Pide una respuesta a un modelo local. Las partes llegan por onChatEvent con el mismo
+     * requestId; la promesa se resuelve cuando la respuesta termina, falla o se cancela.
+     */
+    chat: (requestId: string, request: ChatRequest) => Promise<void>;
+    cancelChat: (requestId: string) => Promise<void>;
+    /** Saca un modelo de la memoria sin esperar a que Ollama lo haga solo. */
+    unloadModel: (model: string) => Promise<void>;
+    /** Libera los modelos que Nexus ha cargado al conversar y siguen en memoria; devuelve cuáles. */
+    unloadUsed: () => Promise<string[]>;
+    /** Se invoca con cada evento de cualquier respuesta; devuelve una función para dejar de escuchar. */
+    onChatEvent: (callback: (event: ChatEvent) => void) => () => void;
+  };
+  /**
+   * Agentes (Claude, Codex) ejecutados desde Nexus con sus propios plugins y skills. Motor, modelo,
+   * esfuerzo y permisos se validan contra listas fijas, la carpeta contra las elegidas con el
+   * diálogo del sistema, y el mensaje viaja por la entrada estándar, nunca por la línea de órdenes.
+   */
+  agents: {
+    engines: () => Promise<AgentEngineInfo[]>;
+    workspace: () => Promise<AgentWorkspace>;
+    /** Abre el diálogo de carpetas del sistema; devuelve la elegida o null si se cancela. */
+    chooseFolder: () => Promise<string | null>;
+    capabilities: (engine: AgentEngine) => Promise<AgentCapabilities | null>;
+    /** Las partes llegan por onEvent; la promesa se resuelve cuando la respuesta termina. */
+    send: (requestId: string, request: AgentRequest) => Promise<void>;
+    cancel: (requestId: string) => Promise<void>;
+    onEvent: (callback: (event: AgentEvent) => void) => () => void;
+  };
   updates: {
     getStatus: () => Promise<UpdateStatus>;
     check: () => Promise<UpdateStatus>;
@@ -236,6 +287,25 @@ export const IPC_CHANNELS = {
     quickActions: 'monitor:quickActions',
     runQuickAction: 'monitor:runQuickAction',
     latency: 'monitor:latency',
+  },
+  ai: {
+    assistants: 'ai:assistants',
+    launchAssistant: 'ai:launchAssistant',
+    ollamaStatus: 'ai:ollamaStatus',
+    chat: 'ai:chat',
+    cancelChat: 'ai:cancelChat',
+    unloadModel: 'ai:unloadModel',
+    unloadUsed: 'ai:unloadUsed',
+    chatEvent: 'ai:chatEvent',
+  },
+  agents: {
+    engines: 'agents:engines',
+    workspace: 'agents:workspace',
+    chooseFolder: 'agents:chooseFolder',
+    capabilities: 'agents:capabilities',
+    send: 'agents:send',
+    cancel: 'agents:cancel',
+    event: 'agents:event',
   },
   updates: {
     getStatus: 'updates:getStatus',

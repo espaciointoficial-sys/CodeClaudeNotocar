@@ -7,56 +7,102 @@
 .toolbar {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
   padding: var(--space-2) var(--space-3);
-  border-bottom: 1px solid var(--border);
   background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
   flex-shrink: 0;
 }
 
+/* Grupos de botones sobre una pista hundida, al estilo de un control segmentado: separa la
+   navegación por páginas del zoom sin necesidad de etiquetas. */
+.group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
 .toolbar button {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border);
+  min-width: 30px;
+  height: 28px;
+  padding: 0 var(--space-2);
+  background: transparent;
+  border: none;
   border-radius: var(--radius-sm);
-  padding: 5px 10px;
-  font-size: 13px;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition:
+    color var(--ease-fast),
+    background-color var(--ease-fast),
+    box-shadow var(--ease-fast);
+}
+
+.toolbar button:hover:not(:disabled) {
+  background: var(--bg-surface);
   color: var(--text-primary);
 }
 
 .toolbar button:disabled {
   opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .toolbar button[data-active='true'] {
-  background: var(--accent-soft);
+  background: var(--bg-surface);
   color: var(--accent);
-  border-color: var(--accent);
+  box-shadow: var(--shadow-xs);
+}
+
+.toolbar button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .pageForm {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12.5px;
+  padding: 0 var(--space-2);
+  font-size: var(--text-sm);
   color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .pageInput {
-  width: 42px;
+  width: 44px;
+  height: 24px;
+  padding: 0 var(--space-1);
   text-align: center;
-  padding: 4px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-strong);
   background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xs);
   color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  transition:
+    border-color var(--ease-fast),
+    box-shadow var(--ease-fast);
+}
+
+.pageInput:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
 }
 
 .zoomGroup {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: var(--space-2);
   margin-left: auto;
 }
 
@@ -66,53 +112,93 @@
   overflow: hidden;
 }
 
+/* El relleno debe seguir siendo de 16 px por lado: PdfViewer.tsx resta 32 px al ancho del
+   contenedor al calcular el ajuste al ancho, y con más relleno aparecería desplazamiento lateral. */
 .canvasArea {
   flex: 1;
   overflow: auto;
   display: flex;
   justify-content: center;
   padding: var(--space-4);
-  background: var(--bg-app);
+  background: var(--bg-sunken);
 }
 
 .canvasArea canvas {
-  box-shadow: var(--shadow-md);
   height: fit-content;
+  border-radius: var(--radius-xs);
+  box-shadow: var(--shadow-lg);
 }
 
+/* Tira de páginas con forma de hoja. No dibuja la página real (costaría renderizar cada una);
+   solo da una referencia visual y el número. */
 .pagePanel {
-  width: 64px;
+  width: 76px;
+  flex-shrink: 0;
   overflow-y: auto;
-  border-left: 1px solid var(--border);
-  background: var(--bg-surface);
   display: flex;
   flex-direction: column;
-  padding: var(--space-2);
-  gap: 4px;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border);
 }
 
 .pagePanel button {
-  background: none;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 4px;
-  font-size: 11.5px;
-  color: var(--text-secondary);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 40px;
+  height: 52px;
+  flex-shrink: 0;
+  padding: 0 0 var(--space-1);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  box-shadow: var(--shadow-xs);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  transition:
+    color var(--ease-fast),
+    background-color var(--ease-fast),
+    border-color var(--ease-fast),
+    box-shadow var(--ease-fast);
   /* Un PDF de varios cientos de páginas genera un botón por página. content-visibility deja que
      el navegador se salte el maquetado de los que están fuera de la vista; contain-intrinsic-size
-     le da la altura que ocuparían para que la barra de desplazamiento siga siendo correcta. */
+     le da la altura que ocuparían (la misma que height) para que la barra de desplazamiento siga
+     siendo correcta. Si cambia la altura del botón, hay que cambiar las dos. */
   content-visibility: auto;
-  contain-intrinsic-size: auto 25px;
+  contain-intrinsic-size: auto 52px;
 }
 
+.pagePanel button:hover {
+  border-color: var(--text-muted);
+  color: var(--text-primary);
+}
+
+/* El anillo extra es una sombra y no un borde más grueso, para que el botón no cambie de tamaño. */
 .pagePanel button[data-active='true'] {
-  background: var(--accent);
-  color: var(--text-on-accent);
+  background: var(--accent-soft);
   border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+  color: var(--accent);
+}
+
+.pagePanel button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .error {
-  padding: var(--space-6);
-  text-align: center;
+  max-width: 440px;
+  margin: var(--space-6) auto;
+  padding: var(--space-4) var(--space-5);
+  background: var(--danger-soft);
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
+  border-radius: var(--radius-lg);
   color: var(--danger);
+  font-size: var(--text-sm);
+  text-align: center;
 }

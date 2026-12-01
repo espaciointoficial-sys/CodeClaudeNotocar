@@ -1,0 +1,36 @@
+/* Marco común de los tres espacios: la barra lateral apoyada directamente sobre el lienzo y el
+   contenido en una única superficie con borde fino. */
+.shell {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  /* La luz del espacio, fija detrás de todo: no se mueve, así que no cuesta nada mantenerla. */
+  background: var(--aurora), var(--bg-app);
+  animation: appear var(--ease-out);
+}
+
+/* El espacio inactivo se oculta en vez de desmontarse: conserva la pantalla en la que estabas, los
+   formularios a medio escribir y la posición de las listas. Con display:none el navegador no
+   maqueta ni pinta nada de este subárbol, de modo que estar oculto no cuesta nada. */
+.shell[data-active='false'] {
+  display: none;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  margin: var(--space-2) var(--space-2) var(--space-2) 0;
+  overflow-y: auto;
+  /* Cristal esmerilado: deja pasar la luz del espacio sin perder legibilidad. */
+  background: var(--glass);
+  backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--glass-highlight), var(--shadow-md);
+}
