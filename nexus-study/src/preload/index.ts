@@ -119,6 +119,17 @@ const api: NexusApi = {
       return () => ipcRenderer.removeListener(IPC_CHANNELS.agents.event, listener);
     },
   },
+  focus: {
+    status: () => ipcRenderer.invoke(IPC_CHANNELS.focus.status),
+    start: (request) => ipcRenderer.invoke(IPC_CHANNELS.focus.start, request),
+    stop: () => ipcRenderer.invoke(IPC_CHANNELS.focus.stop),
+    onEvent: (callback) => {
+      const listener = (_event: Electron.IpcRendererEvent, focusEvent: Parameters<typeof callback>[0]) =>
+        callback(focusEvent);
+      ipcRenderer.on(IPC_CHANNELS.focus.event, listener);
+      return () => ipcRenderer.removeListener(IPC_CHANNELS.focus.event, listener);
+    },
+  },
   updates: {
     getStatus: () => ipcRenderer.invoke(IPC_CHANNELS.updates.getStatus),
     check: () => ipcRenderer.invoke(IPC_CHANNELS.updates.check),

@@ -666,6 +666,24 @@ export interface AgentWorkspace {
   folders: string[];
 }
 
+// ---- Bloqueo de distracciones ----
+
+export interface FocusBlockRequest {
+  /** Nombres de programa sin .exe, en minúsculas (discord, steam…). */
+  apps: string[];
+  /** Palabras que se buscan en el título de la pestaña activa del navegador (youtube, netflix…). */
+  sites: string[];
+  minutes: number;
+  /** pomodoro: lo arrancó la fase de concentración y se apaga con ella. */
+  source?: 'manual' | 'pomodoro';
+}
+
+export type FocusBlockStatus =
+  | { active: false }
+  | { active: true; apps: string[]; sites: string[]; until: number; source: 'manual' | 'pomodoro'; blockedCount: number };
+
+export type FocusBlockEvent = { type: 'blocked'; kind: 'app' | 'site'; name: string } | { type: 'ended' };
+
 // ---- Actualizaciones de la aplicación ----
 
 export type UpdateState =

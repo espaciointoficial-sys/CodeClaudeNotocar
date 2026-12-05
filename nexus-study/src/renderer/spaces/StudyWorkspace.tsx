@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { View } from '../App';
 import { usePomodoro } from '../contexts/PomodoroContext';
 import { Sidebar } from '../components/layout/Sidebar';
@@ -11,6 +11,8 @@ import { Statistics } from '../pages/Statistics';
 import { Weather } from '../pages/Weather';
 import { Dashboard } from '../pages/Dashboard';
 import { Settings } from '../pages/Settings';
+import { Focus } from '../pages/Focus';
+import { loadFocusPrefs } from '../lib/focusPrefs';
 import { WorkspaceShell } from '../components/layout/WorkspaceShell';
 import type { SpaceId } from './spaces';
 
@@ -59,6 +61,38 @@ function GlobalHotkeys({ onNavigate, active }: { onNavigate: (view: View) => voi
 }
 
 /**
+ * Enlaza el bloqueo de distracciones con el Pomodoro, si el usuario lo ha pedido: se activa al
+ * empezar o reanudar una concentración (durante lo que queda de ella) y se apaga al pausar o al
+ * pasar al descanso. Un bloqueo puesto a mano no se toca.
+ */
+function FocusPomodoroLink() {
+  const { mode, status, remainingSeconds } = usePomodoro();
+  const focusing = mode === 'focus' && status === 'running';
+  const remainingRef = useRef(remainingSeconds);
+  useEffect(() => {
+    remainingRef.current = remainingSeconds;
+  }, [remainingSeconds]);
+
+  useEffect(() => {
+    const prefs = loadFocusPrefs();
+    if (!prefs.withPomodoro) return;
+    const sync = async () => {
+      const current = await window.api.focus.status();
+      if (focusing && !current.active && (prefs.apps.length > 0 || prefs.sites.length > 0)) {
+        const minutes = Math.min(240, Math.max(1, Math.ceil(remainingRef.current / 60)));
+        await window.api.focus.start({ apps: prefs.apps, sites: prefs.sites, minutes, source: 'pomodoro' });
+      } else if (!focusing && current.active && current.source === 'pomodoro') {
+        await window.api.focus.stop();
+      }
+    };
+    // Si una lista guardada ya no es válida, el Pomodoro sigue igual: el error se ve al empezar a mano.
+    sync().catch(() => undefined);
+  }, [focusing]);
+
+  return null;
+}
+
+/**
  * Espacio Estudio: toda la aplicación académica, con su navegación de siempre.
  *
  * Cuando `active` es falso el espacio se oculta con CSS en vez de desmontarse. Esa es la razón de
@@ -81,6 +115,7 @@ export function StudyWorkspace({
       sidebar={<Sidebar activeView={view.name} onNavigate={navigate} onSwitchSpace={onSwitchSpace} />}
     >
       <GlobalHotkeys onNavigate={navigate} active={active} />
+      <FocusPomodoroLink />
       {view.name === 'home' && <Home onNavigate={navigate} />}
       {view.name === 'subjects' && <Subjects onNavigate={navigate} openCreateToken={view.openCreateToken} />}
       {view.name === 'subjectDetail' && (
@@ -88,6 +123,7 @@ export function StudyWorkspace({
       )}
       {view.name === 'library' && <Library focusSearch={view.searchFocus} />}
       {view.name === 'agenda' && <Agenda />}
+      {view.name === 'focus' && <Focus />}
       {view.name === 'stats' && <Statistics />}
       {view.name === 'weather' && <Weather />}
       {view.name === 'dashboard' && <Dashboard />}

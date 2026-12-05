@@ -1,9 +1,10 @@
-import { ipcMain, dialog, shell, Notification, type BrowserWindow } from 'electron';
+import { ipcMain, dialog, shell, Notification, BrowserWindow } from 'electron';
 import { promises as fs } from 'node:fs';
 import type { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
 import { IPC_CHANNELS } from '../../shared/api.ts';
 import type {
+  FocusBlockEvent,
   AgendaRange,
   AppSettingsInput,
   BookmarkInput,
@@ -36,6 +37,7 @@ import { StatsRepository } from '../repositories/stats.repo.ts';
 import { deleteDocumentFile, getDocumentsDir, importFileToStorage } from '../files/storage.ts';
 import { extractPdfInfo } from '../files/pdf.ts';
 import { fetchWeather } from '../services/weather.ts';
+import { getFocusStatus, startFocusBlock, stopFocusBlock, validateFocusRequest } from '../services/focusBlock.ts';
 import { getSystemSample, getSystemSnapshot } from '../services/systemMonitor.ts';
 import { getStorageUsage, getSystemReport } from '../services/systemReport.ts';
 import { listQuickActions, measureLatency, runQuickAction } from '../services/systemActions.ts';
@@ -264,6 +266,29 @@ export function registerIpcHandlers(ctx: IpcContext): void {
 
   registerAiHandlers(ctx);
   registerAgentHandlers(ctx);
+  registerFocusHandlers();
+}
+
+/**
+ * Bloqueo de distracciones. Los eventos van a todas las ventanas y cada programa o sitio avisa como
+ * mucho una vez por minuto: algunos programas abren varios procesos y no tiene sentido un aviso por cada uno.
+ */
+function registerFocusHandlers(): void {
+  const lastNotice = new Map<string, number>();
+  const broadcast = (event: FocusBlockEvent) => {
+    for (const window of BrowserWindow.getAllWindows()) window.webContents.send(IPC_CHANNELS.focus.event, event);
+    if (event.type !== 'blocked' || !Notification.isSupported()) return;
+    const key = `${event.kind}:${event.name}`;
+    if (Date.now() - (lastNotice.get(key) ?? 0) < 60_000) return;
+    lastNotice.set(key, Date.now());
+    new Notification({
+      title: 'Bloqueado mientras estudias',
+      body: event.kind === 'app' ? `Se ha cerrado ${event.name}.` : `${event.name} está bloqueado: se ha minimizado el navegador.`,
+    }).show();
+  };
+  handle(IPC_CHANNELS.focus.status, () => getFocusStatus());
+  handle(IPC_CHANNELS.focus.start, (request: unknown) => startFocusBlock(validateFocusRequest(request), broadcast));
+  handle(IPC_CHANNELS.focus.stop, () => stopFocusBlock());
 }
 
 /** Respuestas de modelos locales en curso, para poder cancelarlas. */

@@ -10,6 +10,9 @@ import type {
   AgentEvent,
   AgentRequest,
   AgentWorkspace,
+  FocusBlockEvent,
+  FocusBlockRequest,
+  FocusBlockStatus,
   AppSettingsInput,
   AssistantInfo,
   Bookmark,
@@ -191,6 +194,16 @@ export interface NexusApi {
     cancel: (requestId: string) => Promise<void>;
     onEvent: (callback: (event: AgentEvent) => void) => () => void;
   };
+  /**
+   * Bloqueo de programas y sitios mientras se estudia. Las listas se validan en el proceso principal
+   * (los procesos del sistema y el propio Nexus no se pueden bloquear) y nada necesita administrador.
+   */
+  focus: {
+    status: () => Promise<FocusBlockStatus>;
+    start: (request: FocusBlockRequest) => Promise<FocusBlockStatus>;
+    stop: () => Promise<void>;
+    onEvent: (callback: (event: FocusBlockEvent) => void) => () => void;
+  };
   updates: {
     getStatus: () => Promise<UpdateStatus>;
     check: () => Promise<UpdateStatus>;
@@ -297,6 +310,12 @@ export const IPC_CHANNELS = {
     unloadModel: 'ai:unloadModel',
     unloadUsed: 'ai:unloadUsed',
     chatEvent: 'ai:chatEvent',
+  },
+  focus: {
+    status: 'focus:status',
+    start: 'focus:start',
+    stop: 'focus:stop',
+    event: 'focus:event',
   },
   agents: {
     engines: 'agents:engines',

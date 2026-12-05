@@ -33,6 +33,7 @@ export type View =
   | { name: 'subjectDetail'; subjectId: string; tab?: SubjectTab }
   | { name: 'library'; searchFocus?: boolean }
   | { name: 'agenda' }
+  | { name: 'focus' }
   | { name: 'stats' }
   | { name: 'weather' }
   | { name: 'dashboard' }

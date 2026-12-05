@@ -16,6 +16,7 @@ const NAV_GROUPS: NavGroup<StudyPage>[] = [
       { key: 'subjects', label: 'Asignaturas', icon: 'book' },
       { key: 'library', label: 'Biblioteca', icon: 'search' },
       { key: 'agenda', label: 'Agenda', icon: 'calendar' },
+      { key: 'focus', label: 'Bloqueo', icon: 'shield' },
     ],
   },
   {

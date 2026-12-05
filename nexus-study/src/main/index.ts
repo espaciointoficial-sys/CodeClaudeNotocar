@@ -2,6 +2,7 @@ import { app, BrowserWindow, Menu } from 'electron';
 import { registerDocumentProtocolScheme, registerDocumentProtocolHandler } from './protocol.ts';
 import { openDatabase } from './db/connection.ts';
 import { registerIpcHandlers, unloadUsedModels } from './ipc/handlers.ts';
+import { stopFocusBlock } from './services/focusBlock.ts';
 import { DocumentsRepository } from './repositories/documents.repo.ts';
 import { getDocumentsDir } from './files/storage.ts';
 import { createMainWindow } from './window.ts';
@@ -62,6 +63,7 @@ if (!gotSingleInstanceLock) {
   app.on('before-quit', (event) => {
     if (releasedModels) return;
     releasedModels = true;
+    stopFocusBlock();
     event.preventDefault();
     void Promise.race([
       unloadUsedModels({ keepForever: true }).catch(() => []),
