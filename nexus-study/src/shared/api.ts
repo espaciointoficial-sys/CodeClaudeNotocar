@@ -31,6 +31,7 @@ import type {
   LibraryFilters,
   Note,
   NoteInput,
+  OpenApp,
   OllamaStatus,
   StatsPeriod,
   StatsSummary,
@@ -202,6 +203,7 @@ export interface NexusApi {
     status: () => Promise<FocusBlockStatus>;
     start: (request: FocusBlockRequest) => Promise<FocusBlockStatus>;
     stop: () => Promise<void>;
+    openApps: () => Promise<OpenApp[]>;
     onEvent: (callback: (event: FocusBlockEvent) => void) => () => void;
   };
   updates: {
@@ -315,6 +317,7 @@ export const IPC_CHANNELS = {
     status: 'focus:status',
     start: 'focus:start',
     stop: 'focus:stop',
+    openApps: 'focus:openApps',
     event: 'focus:event',
   },
   agents: {

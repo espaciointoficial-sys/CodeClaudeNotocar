@@ -37,7 +37,7 @@ import { StatsRepository } from '../repositories/stats.repo.ts';
 import { deleteDocumentFile, getDocumentsDir, importFileToStorage } from '../files/storage.ts';
 import { extractPdfInfo } from '../files/pdf.ts';
 import { fetchWeather } from '../services/weather.ts';
-import { getFocusStatus, startFocusBlock, stopFocusBlock, validateFocusRequest } from '../services/focusBlock.ts';
+import { getFocusStatus, listOpenApps, startFocusBlock, stopFocusBlock, validateFocusRequest } from '../services/focusBlock.ts';
 import { getSystemSample, getSystemSnapshot } from '../services/systemMonitor.ts';
 import { getStorageUsage, getSystemReport } from '../services/systemReport.ts';
 import { listQuickActions, measureLatency, runQuickAction } from '../services/systemActions.ts';
@@ -266,29 +266,45 @@ export function registerIpcHandlers(ctx: IpcContext): void {
 
   registerAiHandlers(ctx);
   registerAgentHandlers(ctx);
-  registerFocusHandlers();
+  registerFocusHandlers(settings);
 }
 
-/**
- * Bloqueo de distracciones. Los eventos van a todas las ventanas y cada programa o sitio avisa como
- * mucho una vez por minuto: algunos programas abren varios procesos y no tiene sentido un aviso por cada uno.
- */
-function registerFocusHandlers(): void {
+/** El aviso de Windows que corresponde a cada evento del bloqueo, o null si no merece ninguno. */
+function focusNotice(event: FocusBlockEvent): { title: string; body: string } | null {
+  if (event.type === 'blocked') {
+    return event.kind === 'app'
+      ? { title: `${event.name} está bloqueado`, body: 'Se está cerrando. Ya lo abrirás al terminar de estudiar.' }
+      : { title: `${event.name} está bloqueado`, body: 'Al volver al navegador tienes unos segundos para cambiar de pestaña.' };
+  }
+  if (event.type === 'denied') {
+    return { title: `No se puede cerrar ${event.name}`, body: 'Se ejecuta como administrador; ciérralo tú.' };
+  }
+  if (event.type === 'ended' && event.interrupted) {
+    return { title: 'El bloqueo se ha interrumpido', body: 'Vuelve a activarlo desde Nexus Study.' };
+  }
+  // El final de una concentración ya lo avisa el propio Pomodoro.
+  if (event.type === 'ended' && event.source === 'manual') {
+    const plural = event.attempts === 1 ? 'distracción evitada' : 'distracciones evitadas';
+    return { title: 'Bloqueo terminado', body: event.attempts > 0 ? `Buen trabajo: ${event.attempts} ${plural}.` : 'Buen trabajo, ni una distracción.' };
+  }
+  return null;
+}
+
+/** Bloqueo de distracciones. Los eventos van a todas las ventanas; los avisos, como mucho uno por minuto y motivo. */
+function registerFocusHandlers(settings: SettingsRepository): void {
   const lastNotice = new Map<string, number>();
   const broadcast = (event: FocusBlockEvent) => {
     for (const window of BrowserWindow.getAllWindows()) window.webContents.send(IPC_CHANNELS.focus.event, event);
-    if (event.type !== 'blocked' || !Notification.isSupported()) return;
-    const key = `${event.kind}:${event.name}`;
-    if (Date.now() - (lastNotice.get(key) ?? 0) < 60_000) return;
-    lastNotice.set(key, Date.now());
-    new Notification({
-      title: 'Bloqueado mientras estudias',
-      body: event.kind === 'app' ? `Se ha cerrado ${event.name}.` : `${event.name} está bloqueado: se ha minimizado el navegador.`,
-    }).show();
+    const notice = focusNotice(event);
+    if (!notice || !Notification.isSupported() || !settings.get().notificationsEnabled) return;
+    if (Date.now() - (lastNotice.get(notice.title) ?? 0) < 60_000) return;
+    lastNotice.set(notice.title, Date.now());
+    new Notification(notice).show();
   };
   handle(IPC_CHANNELS.focus.status, () => getFocusStatus());
   handle(IPC_CHANNELS.focus.start, (request: unknown) => startFocusBlock(validateFocusRequest(request), broadcast));
   handle(IPC_CHANNELS.focus.stop, () => stopFocusBlock());
+  handle(IPC_CHANNELS.focus.openApps, () => listOpenApps());
 }
 
 /** Respuestas de modelos locales en curso, para poder cancelarlas. */

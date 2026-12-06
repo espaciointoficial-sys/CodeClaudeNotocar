@@ -7,6 +7,8 @@ export interface NavItem<K extends string> {
   key: K;
   label: string;
   icon: IconName;
+  /** Punto luminoso: lo que hay detrás está en marcha. */
+  live?: boolean;
 }
 
 export interface NavGroup<K extends string> {
@@ -119,7 +121,7 @@ const NavGroupList = memo(function NavGroupList({ group, active, collapsed, show
               className={styles.navItem}
               data-active={active === item.key}
               aria-current={active === item.key ? 'page' : undefined}
-              aria-label={item.label}
+              aria-label={item.live ? `${item.label}, activo` : item.label}
               data-tooltip={collapsed ? item.label : undefined}
               data-tooltip-side={collapsed ? 'right' : undefined}
               onClick={() => onSelect(item.key)}
@@ -128,6 +130,7 @@ const NavGroupList = memo(function NavGroupList({ group, active, collapsed, show
                 <Icon name={item.icon} size={17} />
               </span>
               {!collapsed && item.label}
+              {item.live && <span className={styles.live} aria-hidden="true" />}
             </button>
           </li>
         ))}

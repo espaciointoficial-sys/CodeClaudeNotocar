@@ -25,6 +25,8 @@ if (!gotSingleInstanceLock) {
 
   app.whenReady().then(() => {
     app.setName('Nexus Study');
+    // Debe ser el appId del instalador: sin él, Windows no muestra los avisos de la app instalada.
+    if (app.isPackaged) app.setAppUserModelId('com.nexusstudy.app');
     Menu.setApplicationMenu(null);
 
     const userDataDir = app.getPath('userData');

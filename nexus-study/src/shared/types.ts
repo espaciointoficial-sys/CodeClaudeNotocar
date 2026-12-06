@@ -671,7 +671,7 @@ export interface AgentWorkspace {
 export interface FocusBlockRequest {
   /** Nombres de programa sin .exe, en minúsculas (discord, steam…). */
   apps: string[];
-  /** Palabras que se buscan en el título de la pestaña activa del navegador (youtube, netflix…). */
+  /** Dominios (youtube.com) o nombres de sitio (netflix). */
   sites: string[];
   minutes: number;
   /** pomodoro: lo arrancó la fase de concentración y se apaga con ella. */
@@ -680,9 +680,31 @@ export interface FocusBlockRequest {
 
 export type FocusBlockStatus =
   | { active: false }
-  | { active: true; apps: string[]; sites: string[]; until: number; source: 'manual' | 'pomodoro'; blockedCount: number };
+  | {
+      active: true;
+      apps: string[];
+      sites: string[];
+      startedAt: number;
+      until: number;
+      source: 'manual' | 'pomodoro';
+      /** Intentos bloqueados en esta sesión, por programa o sitio. */
+      attempts: Record<string, number>;
+    };
 
-export type FocusBlockEvent = { type: 'blocked'; kind: 'app' | 'site'; name: string } | { type: 'ended' };
+export type FocusBlockEvent =
+  | { type: 'blocked'; kind: 'app' | 'site'; name: string }
+  /** El programa no se deja cerrar: se ejecuta como administrador. */
+  | { type: 'denied'; name: string }
+  /** Se ha activado o detenido desde cualquier sitio (la pantalla o el Pomodoro). */
+  | { type: 'changed' }
+  /** Ha terminado solo; interrupted si fue antes de tiempo. */
+  | { type: 'ended'; interrupted: boolean; attempts: number; source: 'manual' | 'pomodoro' };
+
+/** Programa con ventana abierta que se puede bloquear. */
+export interface OpenApp {
+  name: string;
+  label: string;
+}
 
 // ---- Actualizaciones de la aplicación ----
 

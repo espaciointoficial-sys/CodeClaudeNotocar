@@ -74,11 +74,12 @@ function FocusPomodoroLink() {
   }, [remainingSeconds]);
 
   useEffect(() => {
-    const prefs = loadFocusPrefs();
-    if (!prefs.withPomodoro) return;
+    let stale = false;
     const sync = async () => {
       const current = await window.api.focus.status();
-      if (focusing && !current.active && (prefs.apps.length > 0 || prefs.sites.length > 0)) {
+      if (stale) return;
+      const prefs = loadFocusPrefs();
+      if (focusing && prefs.withPomodoro && !current.active && (prefs.apps.length > 0 || prefs.sites.length > 0)) {
         const minutes = Math.min(240, Math.max(1, Math.ceil(remainingRef.current / 60)));
         await window.api.focus.start({ apps: prefs.apps, sites: prefs.sites, minutes, source: 'pomodoro' });
       } else if (!focusing && current.active && current.source === 'pomodoro') {
@@ -87,6 +88,9 @@ function FocusPomodoroLink() {
     };
     // Si una lista guardada ya no es válida, el Pomodoro sigue igual: el error se ve al empezar a mano.
     sync().catch(() => undefined);
+    return () => {
+      stale = true;
+    };
   }, [focusing]);
 
   return null;

@@ -123,6 +123,7 @@ const api: NexusApi = {
     status: () => ipcRenderer.invoke(IPC_CHANNELS.focus.status),
     start: (request) => ipcRenderer.invoke(IPC_CHANNELS.focus.start, request),
     stop: () => ipcRenderer.invoke(IPC_CHANNELS.focus.stop),
+    openApps: () => ipcRenderer.invoke(IPC_CHANNELS.focus.openApps),
     onEvent: (callback) => {
       const listener = (_event: Electron.IpcRendererEvent, focusEvent: Parameters<typeof callback>[0]) =>
         callback(focusEvent);
